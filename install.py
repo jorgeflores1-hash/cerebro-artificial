@@ -465,6 +465,11 @@ def wait_for_services(project_dir: Path, timeout: int = 180) -> bool:
 # ============================================================
 
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Instalador de Cerebro Artificial")
+    parser.parse_args()
+
     print(f"""
 {Colors.CYAN}{Colors.BOLD}
 ╔══════════════════════════════════════════════════════════╗
