@@ -29,3 +29,10 @@ docker-compose.override.yml
 
 # Checkpoints
 .checkpoints/
+
+*.sqlite3
+/data/*
+!/data/__init__.py
+!/data/conversion_tables.json
+!/data/conversion_tables.py
+!/data/syllabus_loader.py

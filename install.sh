@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================
 # Cerebro Artificial - Instalador Linux/macOS (Shell)
-# Uso: curl -fsSL https://raw.githubusercontent.com/tu-usuario/cerebro-artificial/main/install.sh | bash
+# Uso: curl -fsSL https://raw.githubusercontent.com/jorgeflores1-hash/cerebro-artificial/main/install.sh | bash
 # ============================================================
 
 set -euo pipefail
@@ -18,7 +18,7 @@ success() { echo -e "${GREEN}[OK]${NC} $*"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
 error() { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 
-REPO="tu-usuario/cerebro-artificial"  # CAMBIAR A TU REPO
+REPO="jorgeflores1-hash/cerebro-artificial"  # CAMBIAR A TU REPO
 BRANCH="main"
 
 echo "

@@ -33,7 +33,7 @@ REM Verificar si estamos en el directorio correcto
 if not exist "install.py" (
     echo [INFO] install.py no encontrado en directorio actual.
     echo Descargando instalador...
-    powershell -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tu-usuario/cerebro-artificial/main/install.py' -OutFile 'install.py'" 2>nul
+    powershell -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/jorgeflores1-hash/cerebro-artificial/main/install.py' -OutFile 'install.py'" 2>nul
     if errorlevel 1 (
         echo [ERROR] No se pudo descargar install.py
         echo Ejecuta manualmente: python install.py

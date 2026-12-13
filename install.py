@@ -23,7 +23,7 @@ from typing import Optional, Tuple, List
 # CONFIGURACIÓN
 # ============================================================
 
-REPO_URL = "https://github.com/tu-usuario/cerebro-artificial"  # CAMBIAR A TU REPO REAL
+REPO_URL = "https://github.com/jorgeflores1-hash/cerebro-artificial"  # CAMBIAR A TU REPO REAL
 REPO_BRANCH = "main"
 DOCKER_COMPOSE_URL = f"{REPO_URL}/raw/{REPO_BRANCH}/docker-compose.prod.yml"
 ENV_EXAMPLE_URL = f"{REPO_URL}/raw/{REPO_BRANCH}/.env.example"
