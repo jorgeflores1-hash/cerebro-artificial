@@ -1,0 +1,82 @@
+{
+  "runbook_id": "rb-disk-full",
+  "title": "Disk Space Critical",
+  "description": "Handle critical disk space alerts",
+  "runbook_type": "incident",
+  "severity": "p1_critical",
+  "labels": {
+    "component": "disk",
+    "type": "capacity"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Identify full partitions",
+      "description": "Find which partitions are full",
+      "command": "df -h",
+      "expected_output": "Disk usage per partition",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Find large files",
+      "description": "Find largest files/directories",
+      "command": "du -h /var/log | sort -hr | head -20",
+      "expected_output": "Top 20 largest log directories",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Clean old logs",
+      "description": "Compress and remove old logs",
+      "command": "find /var/log -name '*.log' -mtime +30 -delete",
+      "expected_output": "Old logs removed",
+      "timeout_seconds": 300,
+      "requires_confirmation": true,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step4",
+      "title": "Clean Docker images",
+      "description": "Remove unused Docker images",
+      "command": "docker system prune -a -f --volumes",
+      "expected_output": "Freed space",
+      "timeout_seconds": 300,
+      "requires_confirmation": true,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step5",
+      "title": "Verify space recovered",
+      "description": "Verify disk space recovered",
+      "command": "df -h",
+      "expected_output": "Disk usage below threshold",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "SSH access to nodes",
+    "kubectl access"
+  ],
+  "estimated_duration_minutes": 30,
+  "created_at": 1797197072.021547,
+  "updated_at": 1797197072.021941,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "disk",
+    "capacity",
+    "p1"
+  ]
+}

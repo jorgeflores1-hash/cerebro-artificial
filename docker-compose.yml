@@ -1,0 +1,209 @@
+version: '3.8'
+
+# Docker Compose for Cerebro Artificial
+# Usage: docker-compose up -d
+# For production: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  # =========================================================================
+  # CEREBRO CORE - Main application
+  # =========================================================================
+  cerebro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: cerebro-artificial:latest
+    container_name: cerebro-core
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - CEREBRO_DATA_PATH=/data
+      - CEREBRO_CONFIG_PATH=/config
+      - CEREBRO_INSTALL_PATH=/app
+      - CEREBRO_DB_DIR=/data
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - cerebro-data:/data
+      - cerebro-config:/config
+      - cerebro-logs:/var/log/cerebro
+      - ./src:/app/src:ro  # For development
+    ports:
+      - "8080:8080"   # API/HTTP
+      - "9090:9090"   # Metrics/Prometheus
+      - "51820:51820/udp"  # NetBird (if needed)
+    healthcheck:
+      test: ["CMD", "python", "-m", "installation.cli", "health", "--json"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+    networks:
+      - cerebro-network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # =========================================================================
+  # NETBIRD - VPN mesh networking (optional)
+  # =========================================================================
+  netbird:
+    image: netbirdio/netbird:latest
+    container_name: cerebro-netbird
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - netbird-data:/etc/netbird
+      - /lib/modules:/lib/modules:ro
+    environment:
+      - NETBIRD_MANAGEMENT_URL=https://api.netbird.io
+      - NETBIRD_SETUP_KEY=${NETBIRD_SETUP_KEY:-}
+    networks:
+      - cerebro-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    profiles:
+      - netbird  # Only start with: docker-compose --profile netbird up
+
+  # =========================================================================
+  # PROMETHEUS - Metrics collection
+  # =========================================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: cerebro-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - cerebro-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    profiles:
+      - monitoring
+
+  # =========================================================================
+  # GRAFANA - Visualization
+  # =========================================================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: cerebro-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "3000:3000"
+    networks:
+      - cerebro-network
+    depends_on:
+      - prometheus
+    profiles:
+      - monitoring
+
+  # =========================================================================
+  # REDIS - Caching (optional)
+  # =========================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: cerebro-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - cerebro-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    profiles:
+      - cache
+
+  # =========================================================================
+  # POSTGRESQL - Alternative database (optional)
+  # =========================================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: cerebro-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=cerebro
+      - POSTGRES_USER=cerebro
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cerebro}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - cerebro-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    profiles:
+      - postgres
+
+# =========================================================================
+# VOLUMES
+# =========================================================================
+volumes:
+  cerebro-data:
+    driver: local
+  cerebro-config:
+    driver: local
+  cerebro-logs:
+    driver: local
+  netbird-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+  redis-data:
+    driver: local
+  postgres-data:
+    driver: local
+
+# =========================================================================
+# NETWORKS
+# =========================================================================
+networks:
+  cerebro-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

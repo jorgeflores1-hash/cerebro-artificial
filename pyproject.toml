@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cerebro-artificial"
+version = "0.1.0-dev"
+description = "Cerebro Artificial Personal Neurosimbólico Evolutivo - Módulo PAES"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Proprietary - $0 CLP budget"}
+authors = [{name = "Cerebro Artificial Team"}]
+dependencies = [
+    "numpy>=2.0",
+    "networkx>=3.0",
+    "pydantic>=2.0",
+    "scipy>=1.10",
+    "pytest>=7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.5",
+    "mypy>=1.0",
+    "black>=23.0",
+    "pre-commit>=3.0",
+]
+llm = [
+    "ollama>=0.4",
+    "openai>=1.0",  # Para NVIDIA API compatible
+    "google-generativeai>=0.5",
+    "vertexai>=1.0",
+]
+neuronal = [
+    "torch>=2.0",
+]
+database = [
+    "psycopg2-binary>=2.9",
+    "supabase>=2.0",
+]
+infra = [
+    "docker>=6.0",
+    "kubernetes>=28.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "W", "UP", "B", "C4", "PT"]
+ignore = ["E501", "B008"]
+exclude = [".checkpoints", "__pycache__", "*.pyc", ".git"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = [".checkpoints", "tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+exclude = '\.checkpoints/'
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*", "*/conftest.py"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "def __repr__", "raise NotImplementedError"]

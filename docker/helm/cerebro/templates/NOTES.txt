@@ -1,0 +1,94 @@
+Thank you for installing Cerebro Artificial! 🧠
+
+Your release is named {{ .Release.Name }} and is deployed in namespace {{ .Release.Namespace }}.
+
+======================================================================
+GETTING STARTED
+======================================================================
+
+1. Check the deployment status:
+   kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+2. View logs:
+   kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} -f
+
+3. Access the application:
+   {{- if .Values.ingress.enabled }}
+   The application is accessible at: {{ range .Values.ingress.hosts }}https://{{ .host }}{{ end }}
+   {{- else }}
+   # Port-forward to access locally:
+   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "cerebro.fullname" . }} 8080:8080
+   Then visit: http://localhost:8080
+   {{- end }}
+
+======================================================================
+USEFUL COMMANDS
+======================================================================
+
+# Check health
+kubectl exec -n {{ .Release.Namespace }} -it deployment/{{ include "cerebro.fullname" . }} -- python -m installation.cli health
+
+# Check status
+kubectl exec -n {{ .Release.Namespace }} -it deployment/{{ include "cerebro.fullname" . }} -- python -m installation.cli status
+
+# Run preflight checks
+kubectl exec -n {{ .Release.Namespace }} -it deployment/{{ include "cerebro.fullname" . }} -- python -m installation.cli preflight
+
+# View configuration
+kubectl exec -n {{ .Release.Namespace }} -it deployment/{{ include "cerebro.fullname" . }} -- python -m installation.cli config show
+
+======================================================================
+MONITORING
+======================================================================
+
+{{- if .Values.monitoring.enabled }}
+Prometheus: http://prometheus-{{ .Release.Namespace }}:9090
+Grafana: http://grafana-{{ .Release.Namespace }}:3000 (admin/admin)
+{{- else }}
+To enable monitoring, set monitoring.enabled=true in values.yaml
+{{- end }}
+
+======================================================================
+PERSISTENCE
+======================================================================
+
+Data is stored in PVCs:
+- {{ include "cerebro.fullname" . }}-data (10Gi)
+- {{ include "cerebro.fullname" . }}-config (1Gi)
+- {{ include "cerebro.fullname" . }}-logs (2Gi)
+
+To backup data:
+kubectl exec -n {{ .Release.Namespace }} -it deployment/{{ include "cerebro.fullname" . }} -- python -m installation.cli artifacts list
+
+======================================================================
+NETBIRD VPN
+======================================================================
+
+{{- if .Values.netbird.enabled }}
+NetBird is enabled. Configure with NETBIRD_SETUP_KEY environment variable.
+{{- else }}
+To enable NetBird VPN mesh networking, set netbird.enabled=true and provide a setup key.
+{{- end }}
+
+======================================================================
+TROUBLESHOOTING
+======================================================================
+
+# Check pod events
+kubectl describe pod -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+# Check logs for errors
+kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} --tail=100 | grep -i error
+
+# Force restart
+kubectl rollout restart deployment/{{ include "cerebro.fullname" . }} -n {{ .Release.Namespace }}
+
+======================================================================
+UNINSTALL
+======================================================================
+
+To uninstall:
+helm uninstall {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+Note: This will NOT delete PVCs by default. To delete data:
+kubectl delete pvc -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}

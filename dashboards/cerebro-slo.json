@@ -1,0 +1,1406 @@
+{
+  "uid": "ffbddaae",
+  "title": "Cerebro - SLOs & Error Budgets",
+  "description": "",
+  "tags": [
+    "cerebro",
+    "slo",
+    "error-budget",
+    "reliability"
+  ],
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 1,
+      "title": "api_availability - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"api_availability\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"api_availability\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 2,
+      "title": "api_availability - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_availability\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "api_availability - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "api_availability - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_availability\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "api_latency_p99 - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"api_latency_p99\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"api_latency_p99\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 6,
+      "title": "api_latency_p99 - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_latency_p99\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "api_latency_p99 - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "api_latency_p99 - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_latency_p99\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "api_error_rate - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"api_error_rate\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"api_error_rate\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 10,
+      "title": "api_error_rate - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_error_rate\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "api_error_rate - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"api_error_rate\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_error_rate\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_error_rate\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_error_rate\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_error_rate\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_error_rate\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "api_error_rate - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_error_rate\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "paes_diagnostic_availability - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"paes_diagnostic_availability\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"paes_diagnostic_availability\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 14,
+      "title": "paes_diagnostic_availability - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"paes_diagnostic_availability\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "paes_diagnostic_availability - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_availability\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_availability\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_availability\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_availability\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_availability\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_availability\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "paes_diagnostic_availability - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"paes_diagnostic_availability\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "paes_diagnostic_accuracy - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"paes_diagnostic_accuracy\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"paes_diagnostic_accuracy\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 18,
+      "title": "paes_diagnostic_accuracy - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"paes_diagnostic_accuracy\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "paes_diagnostic_accuracy - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_accuracy\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_accuracy\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"paes_diagnostic_accuracy\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_accuracy\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_accuracy\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"paes_diagnostic_accuracy\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "paes_diagnostic_accuracy - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"paes_diagnostic_accuracy\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "gene_bank_availability - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"gene_bank_availability\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"gene_bank_availability\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 22,
+      "title": "gene_bank_availability - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"gene_bank_availability\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "gene_bank_availability - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"gene_bank_availability\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"gene_bank_availability\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"gene_bank_availability\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"gene_bank_availability\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"gene_bank_availability\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"gene_bank_availability\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "gene_bank_availability - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"gene_bank_availability\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "rows": [],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "schemaVersion": 38,
+  "version": 1,
+  "links": [],
+  "editable": true,
+  "gnetId": null,
+  "style": "dark"
+}

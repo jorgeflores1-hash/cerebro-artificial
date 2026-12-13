@@ -1,0 +1,86 @@
+{{- if .Values.cerebro.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cerebro.fullname" . }}
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.cerebro.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "cerebro.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cerebro.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "cerebro.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.cerebro.securityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.cerebro.image.repository }}:{{ .Values.cerebro.image.tag }}"
+          imagePullPolicy: {{ .Values.cerebro.image.pullPolicy }}
+          ports:
+            {{- range .Values.cerebro.ports }}
+            - name: {{ .name }}
+              containerPort: {{ .containerPort }}
+              protocol: {{ .protocol }}
+            {{- end }}
+          env:
+            {{- range .Values.cerebro.env }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
+            {{- end }}
+          {{- if .Values.cerebro.resources }}
+          resources:
+            {{- toYaml .Values.cerebro.resources | nindent 12 }}
+          {{- end }}
+          {{- if .Values.cerebro.livenessProbe.enabled }}
+          livenessProbe:
+            {{- toYaml .Values.cerebro.livenessProbe | nindent 12 }}
+          {{- end }}
+          {{- if .Values.cerebro.readinessProbe.enabled }}
+          readinessProbe:
+            {{- toYaml .Values.cerebro.readinessProbe | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- range .Values.cerebro.volumeMounts }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        {{- if .Values.persistence.data.enabled }}
+        - name: cerebro-data
+          persistentVolumeClaim:
+            claimName: {{ include "cerebro.fullname" . }}-data
+        {{- end }}
+        {{- if .Values.persistence.config.enabled }}
+        - name: cerebro-config
+          persistentVolumeClaim:
+            claimName: {{ include "cerebro.fullname" . }}-config
+        {{- end }}
+        {{- if .Values.persistence.logs.enabled }}
+        - name: cerebro-logs
+          persistentVolumeClaim:
+            claimName: {{ include "cerebro.fullname" . }}-logs
+        {{- end }}
+        {{- else }}
+        {{- range .Values.cerebro.volumeMounts }}
+        - name: {{ .name }}
+          emptyDir: {}
+        {{- end }}
+        {{- end }}
+      {{- with .Values.cerebro.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

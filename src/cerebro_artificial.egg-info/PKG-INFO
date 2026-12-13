@@ -1,0 +1,31 @@
+Metadata-Version: 2.4
+Name: cerebro-artificial
+Version: 0.1.0.dev0
+Summary: Cerebro Artificial Personal Neurosimbólico Evolutivo - Módulo PAES
+Author: Cerebro Artificial Team
+License: Proprietary - $0 CLP budget
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=2.0
+Requires-Dist: networkx>=3.0
+Requires-Dist: pydantic>=2.0
+Requires-Dist: scipy>=1.10
+Requires-Dist: pytest>=7.0
+Provides-Extra: dev
+Requires-Dist: ruff>=0.5; extra == "dev"
+Requires-Dist: mypy>=1.0; extra == "dev"
+Requires-Dist: black>=23.0; extra == "dev"
+Requires-Dist: pre-commit>=3.0; extra == "dev"
+Provides-Extra: llm
+Requires-Dist: ollama>=0.4; extra == "llm"
+Requires-Dist: openai>=1.0; extra == "llm"
+Requires-Dist: google-generativeai>=0.5; extra == "llm"
+Requires-Dist: vertexai>=1.0; extra == "llm"
+Provides-Extra: neuronal
+Requires-Dist: torch>=2.0; extra == "neuronal"
+Provides-Extra: database
+Requires-Dist: psycopg2-binary>=2.9; extra == "database"
+Requires-Dist: supabase>=2.0; extra == "database"
+Provides-Extra: infra
+Requires-Dist: docker>=6.0; extra == "infra"
+Requires-Dist: kubernetes>=28.0; extra == "infra"

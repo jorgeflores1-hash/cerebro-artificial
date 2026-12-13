@@ -1,0 +1,127 @@
+{{- if .Values.monitoring.enabled }}
+{{- if .Values.monitoring.alertmanager.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cerebro.fullname" . }}-alertmanager-config
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alertmanager
+data:
+  alertmanager.yml: |
+    {{- toYaml .Values.monitoring.alertmanager.config | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cerebro.fullname" . }}-alertmanager
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alertmanager
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9093
+      targetPort: 9093
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "cerebro.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: alertmanager
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cerebro.fullname" . }}-alertmanager
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alertmanager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "cerebro.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: alertmanager
+  template:
+    metadata:
+      labels:
+        {{- include "cerebro.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: alertmanager
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9093"
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "cerebro.serviceAccountName" . }}
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        runAsNonRoot: true
+      containers:
+        - name: alertmanager
+          image: "{{ .Values.monitoring.alertmanager.image.repository }}:{{ .Values.monitoring.alertmanager.image.tag }}"
+          imagePullPolicy: {{ .Values.monitoring.alertmanager.image.pullPolicy }}
+          args:
+            - "--config.file=/etc/alertmanager/alertmanager.yml"
+            - "--storage.path=/alertmanager"
+            - "--web.external-url=http://alertmanager:9093"
+          ports:
+            - name: http
+              containerPort: 9093
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.monitoring.alertmanager.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/alertmanager
+            - name: data
+              mountPath: /alertmanager
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "cerebro.fullname" . }}-alertmanager-config
+        - name: data
+          {{- if .Values.monitoring.alertmanager.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "cerebro.fullname" . }}-alertmanager-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+{{- if .Values.monitoring.alertmanager.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "cerebro.fullname" . }}-alertmanager-data
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alertmanager
+spec:
+  accessModes:
+    - {{ .Values.monitoring.alertmanager.persistence.accessMode | default "ReadWriteOnce" }}
+  resources:
+    requests:
+      storage: {{ .Values.monitoring.alertmanager.persistence.size }}
+  {{- with .Values.monitoring.alertmanager.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

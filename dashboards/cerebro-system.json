@@ -1,0 +1,519 @@
+{
+  "uid": "e87978bf",
+  "title": "Cerebro - System Metrics",
+  "description": "",
+  "tags": [
+    "cerebro",
+    "system",
+    "infrastructure"
+  ],
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 1,
+      "title": "System CPU Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_cpu_usage_percent",
+          "legendFormat": "CPU %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "System Memory Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_memory_usage_percent",
+          "legendFormat": "Memory %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "System Disk Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_disk_usage_percent",
+          "legendFormat": "Disk %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Network Traffic",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_bytes_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_bytes_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Network Packets",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_packets_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_packets_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "CPU Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_cpu_usage_percent",
+          "legendFormat": "CPU %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Memory Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_memory_usage_percent",
+          "legendFormat": "Memory %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Disk Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_disk_usage_percent",
+          "legendFormat": "Disk %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "rows": [],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "schemaVersion": 38,
+  "version": 1,
+  "links": [],
+  "editable": true,
+  "gnetId": null,
+  "style": "dark"
+}

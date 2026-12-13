@@ -1,0 +1,82 @@
+{
+  "runbook_id": "rb-rolling-update",
+  "title": "Rolling Update",
+  "description": "Perform rolling update of application",
+  "runbook_type": "operational",
+  "severity": "p3_medium",
+  "labels": {
+    "component": "application",
+    "type": "deployment"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Pre-deployment checks",
+      "description": "Verify current deployment health",
+      "command": "kubectl get pods -n cerebro -l app=cerebro-api",
+      "expected_output": "All pods Running",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Update image",
+      "description": "Update deployment image",
+      "command": "kubectl set image deployment/cerebro-api cerebro-api=cerebro/ai:v1.2.3 -n cerebro",
+      "expected_output": "Image updated",
+      "timeout_seconds": 300,
+      "requires_confirmation": true,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Monitor rollout",
+      "description": "Watch rollout progress",
+      "command": "kubectl rollout status deployment/cerebro-api -n cerebro --timeout=5m",
+      "expected_output": "Rollout complete",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step4",
+      "title": "Post-deployment verification",
+      "description": "Verify new version is healthy",
+      "command": "curl -f http://cerebro-api:8080/health",
+      "expected_output": "Healthy response",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step5",
+      "title": "Rollback if unhealthy",
+      "description": "Rollback if health checks fail",
+      "command": "kubectl rollout undo deployment/cerebro-api -n cerebro",
+      "expected_output": "Rollback complete",
+      "timeout_seconds": 300,
+      "requires_confirmation": true,
+      "rollback_command": "kubectl rollout undo deployment/cerebro-api -n cerebro",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "Access to Kubernetes",
+    "Docker image available"
+  ],
+  "estimated_duration_minutes": 60,
+  "created_at": 1797197072.0215528,
+  "updated_at": 1797197072.022176,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "deployment",
+    "rolling_update",
+    "operational"
+  ]
+}

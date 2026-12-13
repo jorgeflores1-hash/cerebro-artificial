@@ -1,0 +1,83 @@
+{
+  "runbook_id": "rb-high-error-rate",
+  "title": "High Error Rate",
+  "description": "Handle sudden spike in error rates",
+  "runbook_type": "incident",
+  "severity": "p1_critical",
+  "labels": {
+    "component": "api",
+    "type": "error_rate"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Verify alert is real",
+      "description": "Check if error rate is actually elevated or false positive",
+      "command": "curl -s http://prometheus:9090/api/v1/query?query=rate(http_requests_total{status=~\"5..\"}[5m])",
+      "expected_output": "Error rate percentage",
+      "timeout_seconds": 60,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Check recent deployments",
+      "description": "Check if recent deployment correlates with error spike",
+      "command": "kubectl rollout history deployment/cerebro-api -n cerebro",
+      "expected_output": "Recent deployments list",
+      "timeout_seconds": 60,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Check logs for error patterns",
+      "description": "Search logs for common error patterns",
+      "command": "logcli query '{app=\"cerebro-api\"} |~ \"error\"' --since=1h --limit=100",
+      "expected_output": "Error log entries",
+      "timeout_seconds": 120,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step4",
+      "title": "Rollback if recent deployment",
+      "description": "Rollback to previous version if deployment caused issue",
+      "command": "kubectl rollout undo deployment/cerebro-api -n cerebro",
+      "expected_output": "Rollback initiated",
+      "timeout_seconds": 120,
+      "requires_confirmation": true,
+      "rollback_command": "kubectl rollout undo deployment/cerebro-api -n cerebro",
+      "links": []
+    },
+    {
+      "step_id": "step5",
+      "title": "Verify recovery",
+      "description": "Verify error rate returned to normal",
+      "command": "curl -s http://prometheus:9090/api/v1/query?query=rate(http_requests_total{status=~\"5..\"}[5m])",
+      "expected_output": "Error rate back to baseline",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "Access to monitoring dashboard",
+    "Access to logs (Loki/Grafana)",
+    "Access to deployment pipeline"
+  ],
+  "estimated_duration_minutes": 30,
+  "created_at": 1797197072.021536,
+  "updated_at": 1797197072.021558,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "api",
+    "error_rate",
+    "p1"
+  ]
+}

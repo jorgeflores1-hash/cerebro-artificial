@@ -1,0 +1,1611 @@
+{
+  "uid": "c4d70e34",
+  "title": "Cerebro - System Overview",
+  "description": "",
+  "tags": [
+    "cerebro",
+    "overview",
+    "production"
+  ],
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 1,
+      "title": "System CPU Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_cpu_usage_percent",
+          "legendFormat": "CPU %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "System Memory Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_memory_usage_percent",
+          "legendFormat": "Memory %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "System Disk Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_disk_usage_percent",
+          "legendFormat": "Disk %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Network Traffic",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_bytes_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_bytes_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Network Packets",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_packets_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_packets_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Request Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=\"cerebro-api\"}[5m]))",
+          "legendFormat": "Total Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "sum(rate(http_requests_total{job=\"cerebro-api\",status=~\"2..\"}[5m]))",
+          "legendFormat": "Success Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "sum(rate(http_requests_total{job=\"cerebro-api\",status=~\"5..\"}[5m]))",
+          "legendFormat": "Error Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Error Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=\"cerebro-api\",status=~\"5..\"}[5m]))",
+          "legendFormat": "5xx Errors",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "sum(rate(http_requests_total{job=\"cerebro-api\",status=~\"4..\"}[5m]))",
+          "legendFormat": "4xx Errors",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Latency (p99)",
+      "type": "graph",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job=\"cerebro-api\"}[5m])) by (le))",
+          "legendFormat": "p99",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"cerebro-api\"}[5m])) by (le))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{job=\"cerebro-api\"}[5m])) by (le))",
+          "legendFormat": "p50",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "api_availability - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"api_availability\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"api_availability\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 10,
+      "title": "api_availability - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_availability\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "api_availability - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_availability\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_availability\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "api_availability - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_availability\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "api_latency_p99 - Current vs Target",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_current{slo=\"api_latency_p99\"}",
+          "legendFormat": "Current",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_target{slo=\"api_latency_p99\"}",
+          "legendFormat": "Target",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 14,
+      "title": "api_latency_p99 - Error Budget Remaining",
+      "type": "gauge",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_latency_p99\"}",
+          "legendFormat": "Budget %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "showThresholdLabels": true,
+      "showThresholdMarkers": true,
+      "thresholds": [
+        {
+          "value": 10,
+          "color": "red",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "yellow",
+          "op": "lt"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "api_latency_p99 - Burn Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"1h\"}",
+          "legendFormat": "1h Burn Rate",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"6h\"}",
+          "legendFormat": "6h Burn Rate",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate{slo=\"api_latency_p99\",window=\"24h\"}",
+          "legendFormat": "24h Burn Rate",
+          "refId": "C",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"1h\"}",
+          "legendFormat": "1h Threshold",
+          "refId": "D",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"6h\"}",
+          "legendFormat": "6h Threshold",
+          "refId": "E",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "slo_burn_rate_threshold{slo=\"api_latency_p99\",window=\"24h\"}",
+          "legendFormat": "24h Threshold",
+          "refId": "F",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "api_latency_p99 - Error Budget Remaining",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "slo_error_budget_remaining{slo=\"api_latency_p99\"}",
+          "legendFormat": "Error Budget Remaining %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 10,
+          "color": "yellow",
+          "op": "lt"
+        },
+        {
+          "value": 50,
+          "color": "green",
+          "op": "lt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Active Exams",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_exams_active",
+          "legendFormat": "Active",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 18,
+      "title": "Completed Exams (24h)",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "increase(paes_exams_completed_total[24h])",
+          "legendFormat": "Completed",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 19,
+      "title": "Diagnostic Accuracy",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_diagnostic_accuracy",
+          "legendFormat": "Accuracy",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 20,
+      "title": "Avg Exam Duration",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_exam_duration_seconds",
+          "legendFormat": "Duration (s)",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 21,
+      "title": "Diagnostic Accuracy Trend",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "paes_diagnostic_accuracy",
+          "legendFormat": "Accuracy",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "paes_diagnostic_confidence",
+          "legendFormat": "Confidence",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Questions Served Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(paes_questions_served_total[5m])",
+          "legendFormat": "Questions/sec",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Adaptation Events",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(paes_adaptation_events_total[5m])",
+          "legendFormat": "Events/sec",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Learning Efficiency",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_learning_efficiency",
+          "legendFormat": "Efficiency",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 25,
+      "title": "System CPU Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_cpu_usage_percent",
+          "legendFormat": "CPU %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "System Memory Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_memory_usage_percent",
+          "legendFormat": "Memory %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "System Disk Usage",
+      "type": "graph",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "system_disk_usage_percent",
+          "legendFormat": "Disk %",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [
+        {
+          "value": 0.95,
+          "color": "red",
+          "op": "gt"
+        },
+        {
+          "value": 0.8,
+          "color": "yellow",
+          "op": "gt"
+        }
+      ],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Network Traffic",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_bytes_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_bytes_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Network Packets",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(system_network_packets_sent_total[5m])",
+          "legendFormat": "Sent",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "rate(system_network_packets_received_total[5m])",
+          "legendFormat": "Received",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "rows": [],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "schemaVersion": 38,
+  "version": 1,
+  "links": [],
+  "editable": true,
+  "gnetId": null,
+  "style": "dark"
+}

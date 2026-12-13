@@ -1,0 +1,71 @@
+{
+  "runbook_id": "rb-db-connection",
+  "title": "Database Connection Issues",
+  "description": "Handle database connectivity problems",
+  "runbook_type": "incident",
+  "severity": "p1_critical",
+  "labels": {
+    "component": "database",
+    "type": "connection"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Check database pod status",
+      "description": "Verify database pod is running",
+      "command": "kubectl get pods -n cerebro -l app=postgres",
+      "expected_output": "Pod in Running state",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Check connection pool",
+      "description": "Check connection pool exhaustion",
+      "command": "kubectl exec -n cerebro deploy/postgres -- psql -c \"SELECT count(*) FROM pg_stat_activity WHERE state='active'\"",
+      "expected_output": "Active connections count",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Check connection pool settings",
+      "description": "Verify max_connections setting",
+      "command": "kubectl exec -n cerebro deploy/postgres -- psql -c \"SHOW max_connections\"",
+      "expected_output": "max_connections value",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step4",
+      "title": "Restart database if needed",
+      "description": "Restart database pod if stuck",
+      "command": "kubectl delete pod -n cerebro -l app=postgres",
+      "expected_output": "Pod restarted",
+      "timeout_seconds": 120,
+      "requires_confirmation": true,
+      "rollback_command": "kubectl rollout status deployment/postgres -n cerebro",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "Access to database",
+    "Access to Kubernetes"
+  ],
+  "estimated_duration_minutes": 20,
+  "created_at": 1797197072.021544,
+  "updated_at": 1797197072.021832,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "database",
+    "connection",
+    "p1"
+  ]
+}

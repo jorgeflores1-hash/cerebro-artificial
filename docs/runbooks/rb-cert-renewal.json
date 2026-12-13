@@ -1,0 +1,61 @@
+{
+  "runbook_id": "rb-cert-renewal",
+  "title": "TLS Certificate Renewal",
+  "description": "Renew TLS certificates",
+  "runbook_type": "maintenance",
+  "severity": "p2_high",
+  "labels": {
+    "component": "tls",
+    "type": "certificate"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Check certificate expiry",
+      "description": "Check certificate expiry dates",
+      "command": "kubectl get certificates -A -o wide",
+      "expected_output": "Certificate expiry dates",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Trigger renewal",
+      "description": "Force certificate renewal",
+      "command": "kubectl annotate certificate cerebro-tls cert-manager.io/force-renewal=$(date +%s) --overwrite",
+      "expected_output": "Certificate annotated for renewal",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Verify renewal",
+      "description": "Verify certificate renewed",
+      "command": "kubectl get certificates -A -o wide",
+      "expected_output": "Certificate renewed with new expiry",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "Access to cert-manager",
+    "DNS access"
+  ],
+  "estimated_duration_minutes": 30,
+  "created_at": 1797197072.021555,
+  "updated_at": 1797197072.022292,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "tls",
+    "certificate",
+    "security",
+    "maintenance"
+  ]
+}

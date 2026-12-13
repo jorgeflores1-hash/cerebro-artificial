@@ -1,0 +1,685 @@
+{
+  "M1": [
+    {
+      "topic_id": "M1_N1",
+      "test_type": "M1",
+      "axis": "M1_Numeros",
+      "subtopic": "Conjuntos numéricos",
+      "description": "N, Z, Q, R. Operaciones, propiedades, valor absoluto, intervalos",
+      "prerequisites": [],
+      "weight_estimate": 0.15,
+      "difficulty_distribution": {
+        "1": 0.4,
+        "2": 0.4,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Números"
+    },
+    {
+      "topic_id": "M1_N2",
+      "test_type": "M1",
+      "axis": "M1_Numeros",
+      "subtopic": "Potencias y raíces",
+      "description": "Leyes de exponentes, notación científica, radicales, racionalización",
+      "prerequisites": [
+        "M1_N1"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Números"
+    },
+    {
+      "topic_id": "M1_N3",
+      "test_type": "M1",
+      "axis": "M1_Numeros",
+      "subtopic": "Proporcionalidad y porcentajes",
+      "description": "Razón, proporción directa/inversa, regla de tres, porcentajes, interés simple/compuesto",
+      "prerequisites": [
+        "M1_N1"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE M1 - Eje Números"
+    },
+    {
+      "topic_id": "M1_A1",
+      "test_type": "M1",
+      "axis": "M1_Algebra",
+      "subtopic": "Expresiones algebraicas",
+      "description": "Monomios, polinomios, operaciones, factorización, productos notables",
+      "prerequisites": [],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Álgebra"
+    },
+    {
+      "topic_id": "M1_A2",
+      "test_type": "M1",
+      "axis": "M1_Algebra",
+      "subtopic": "Ecuaciones e inecuaciones",
+      "description": "Lineales, cuadráticas, sistemas 2x2, valor absoluto, modelamiento",
+      "prerequisites": [
+        "M1_A1"
+      ],
+      "weight_estimate": 0.15,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE M1 - Eje Álgebra"
+    },
+    {
+      "topic_id": "M1_A3",
+      "test_type": "M1",
+      "axis": "M1_Algebra",
+      "subtopic": "Funciones",
+      "description": "Dominio, rango, gráficas, composición, inversa, lineal, cuadrática, raíz cuadrada, valor absoluto",
+      "prerequisites": [
+        "M1_A1"
+      ],
+      "weight_estimate": 0.13,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE M1 - Eje Álgebra"
+    },
+    {
+      "topic_id": "M1_G1",
+      "test_type": "M1",
+      "axis": "M1_Geometria",
+      "subtopic": "Geometría plana",
+      "description": "Ángulos, triángulos, cuadriláteros, circunferencia, teoremas (Tales, Pitágoras)",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Geometría"
+    },
+    {
+      "topic_id": "M1_G2",
+      "test_type": "M1",
+      "axis": "M1_Geometria",
+      "subtopic": "Geometría analítica",
+      "description": "Puntos, rectas, distancia, pendiente, ecuación de la recta, circunferencia",
+      "prerequisites": [
+        "M1_G1"
+      ],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE M1 - Eje Geometría"
+    },
+    {
+      "topic_id": "M1_G3",
+      "test_type": "M1",
+      "axis": "M1_Geometria",
+      "subtopic": "Trigonometría básica",
+      "description": "Razones trigonométricas, triángulo rectángulo, seno/coseno, aplicaciones",
+      "prerequisites": [
+        "M1_G1"
+      ],
+      "weight_estimate": 0.07,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Geometría"
+    },
+    {
+      "topic_id": "M1_S1",
+      "test_type": "M1",
+      "axis": "M1_Estadistica",
+      "subtopic": "Estadística descriptiva",
+      "description": "Media, mediana, moda, rango, varianza, desviación estándar, cuartiles, box-plot",
+      "prerequisites": [],
+      "weight_estimate": 0.06,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE M1 - Eje Estadística"
+    },
+    {
+      "topic_id": "M1_P1",
+      "test_type": "M1",
+      "axis": "M1_Probabilidad",
+      "subtopic": "Probabilidad",
+      "description": "Espacio muestral, eventos, probabilidad condicionada, independencia, Bayes, árbol",
+      "prerequisites": [],
+      "weight_estimate": 0.04,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE M1 - Eje Probabilidad"
+    }
+  ],
+  "Ciencias": [
+    {
+      "topic_id": "CIE_F1",
+      "test_type": "Ciencias",
+      "axis": "CIE_Fisica",
+      "subtopic": "Cinemática",
+      "description": "Movimiento rectilíneo, MRU, MRUV, caída libre, gráficas x-t, v-t, a-t",
+      "prerequisites": [],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Física"
+    },
+    {
+      "topic_id": "CIE_F2",
+      "test_type": "Ciencias",
+      "axis": "CIE_Fisica",
+      "subtopic": "Dinámica",
+      "description": "Leyes de Newton, fuerzas (peso, normal, rozamiento, tensión), diagramas de cuerpo libre",
+      "prerequisites": [],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Física"
+    },
+    {
+      "topic_id": "CIE_F3",
+      "test_type": "Ciencias",
+      "axis": "CIE_Fisica",
+      "subtopic": "Trabajo y energía",
+      "description": "Trabajo, energía cinética, potencial, conservación, potencia, colisiones",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Física"
+    },
+    {
+      "topic_id": "CIE_F4",
+      "test_type": "Ciencias",
+      "axis": "CIE_Fisica",
+      "subtopic": "Ondas y óptica",
+      "description": "Ondas mecánicas, sonido, luz, reflexión, refracción, lentes, espejos",
+      "prerequisites": [],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Física"
+    },
+    {
+      "topic_id": "CIE_Q1",
+      "test_type": "Ciencias",
+      "axis": "CIE_Quimica",
+      "subtopic": "Estructura atómica",
+      "description": "Modelos atómicos, configuración electrónica, tabla periódica, propiedades periódicas",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Química"
+    },
+    {
+      "topic_id": "CIE_Q2",
+      "test_type": "Ciencias",
+      "axis": "CIE_Quimica",
+      "subtopic": "Enlace químico",
+      "description": "Iónico, covalente, metálico, geometría molecular (VSEPR), polaridad",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Química"
+    },
+    {
+      "topic_id": "CIE_Q3",
+      "test_type": "Ciencias",
+      "axis": "CIE_Quimica",
+      "subtopic": "Estequiometría",
+      "description": "Mol, masa molar, reacciones, balanceo, reactivo limitante, rendimiento",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Química"
+    },
+    {
+      "topic_id": "CIE_Q4",
+      "test_type": "Ciencias",
+      "axis": "CIE_Quimica",
+      "subtopic": "Disoluciones",
+      "description": "Concentración (molaridad, molalidad, %m/v), dilución, propiedades coligativas",
+      "prerequisites": [],
+      "weight_estimate": 0.05,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Química"
+    },
+    {
+      "topic_id": "CIE_B1",
+      "test_type": "Ciencias",
+      "axis": "CIE_Biologia",
+      "subtopic": "Biología celular",
+      "description": "Célula procariota/eucariota, orgánulos, membrana, transporte, ciclo celular",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Biología"
+    },
+    {
+      "topic_id": "CIE_B2",
+      "test_type": "Ciencias",
+      "axis": "CIE_Biologia",
+      "subtopic": "Genética",
+      "description": "ADN, replicación, transcripción, traducción, código genético, mutaciones, herencia mendeliana",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Biología"
+    },
+    {
+      "topic_id": "CIE_B3",
+      "test_type": "Ciencias",
+      "axis": "CIE_Biologia",
+      "subtopic": "Evolución y ecología",
+      "description": "Selección natural, especiación, ecosistemas, cadenas tróficas, impacto ambiental",
+      "prerequisites": [],
+      "weight_estimate": 0.05,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Módulo Común Biología"
+    },
+    {
+      "topic_id": "CHEM_A1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_EstructuraAtomica",
+      "subtopic": "Modelos atómicos avanzados",
+      "description": "Mecánica cuántica, números cuánticos, orbitales, principio de Aufbau, Hund, Pauli",
+      "prerequisites": [
+        "CIE_Q1"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_A2",
+      "test_type": "Ciencias",
+      "axis": "CHEM_EstructuraAtomica",
+      "subtopic": "Espectroscopía atómica",
+      "description": "Espectros de emisión/absorción, efecto fotoeléctrico, dualidad onda-partícula",
+      "prerequisites": [
+        "CHEM_A1"
+      ],
+      "weight_estimate": 0.05,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_B1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_EnlaceQuimico",
+      "subtopic": "Enlace covalente avanzado",
+      "description": "Hibridación (sp, sp2, sp3), orbitales moleculares, teoría MO, paramagnetismo/diamagnetismo",
+      "prerequisites": [
+        "CIE_Q2"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_B2",
+      "test_type": "Ciencias",
+      "axis": "CHEM_EnlaceQuimico",
+      "subtopic": "Fuerzas intermoleculares",
+      "description": "Van der Waals, dipolo-dipolo, puentes H, efecto en propiedades físicas",
+      "prerequisites": [
+        "CIE_Q2"
+      ],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_S1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_Estoicoimetria",
+      "subtopic": "Estequiometría de reacciones redox",
+      "description": "Números de oxidación, balanceo (ión-electrón, semi-reacciones), pilas galvánicas, electrólisis",
+      "prerequisites": [
+        "CIE_Q3"
+      ],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_S2",
+      "test_type": "Ciencias",
+      "axis": "CHEM_Estoicoimetria",
+      "subtopic": "Química analítica",
+      "description": "Valoraciones ácido-base, redox, complejación, precipitación, indicadores, curva de valoración",
+      "prerequisites": [
+        "CIE_Q3"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_T1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_Termodinamica",
+      "subtopic": "Termoquímica",
+      "description": "Entalpía, ley de Hess, entalpías de formación/combustión, espontaneidad, Gibbs",
+      "prerequisites": [
+        "CIE_Q3"
+      ],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_T2",
+      "test_type": "Ciencias",
+      "axis": "CHEM_Termodinamica",
+      "subtopic": "Equilibrio químico",
+      "description": "Constante de equilibrio (Kc, Kp), Le Chatelier, solubilidad, producto de solubilidad, pH",
+      "prerequisites": [
+        "CIE_Q3"
+      ],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_K1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_Cinetica",
+      "subtopic": "Cinetica química",
+      "description": "Velocidad, ley de velocidad, orden, energía de activación, Arrhenius, catalizadores",
+      "prerequisites": [
+        "CIE_Q3"
+      ],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_O1",
+      "test_type": "Ciencias",
+      "axis": "CHEM_QuimicaOrganica",
+      "subtopic": "Nomenclatura y estructura",
+      "description": "Hidrocarburos (alcanos, alquenos, alquinos, aromáticos), grupos funcionales, isomeria",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    },
+    {
+      "topic_id": "CHEM_O2",
+      "test_type": "Ciencias",
+      "axis": "CHEM_QuimicaOrganica",
+      "subtopic": "Reacciones orgánicas",
+      "description": "Sustitución, adición, eliminación, oxidación-reducción, polímeros, biomoléculas",
+      "prerequisites": [
+        "CHEM_O1"
+      ],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Ciencias - Electivo Química"
+    }
+  ],
+  "Lenguaje": [
+    {
+      "topic_id": "LANG_R1",
+      "test_type": "Lenguaje",
+      "axis": "LANG_ComprensionLectora",
+      "subtopic": "Localización de información",
+      "description": "Identificar información explícita, localizar datos, seguir instrucciones",
+      "prerequisites": [],
+      "weight_estimate": 0.15,
+      "difficulty_distribution": {
+        "1": 0.4,
+        "2": 0.4,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Comprensión Lectora"
+    },
+    {
+      "topic_id": "LANG_R2",
+      "test_type": "Lenguaje",
+      "axis": "LANG_ComprensionLectora",
+      "subtopic": "Integración e interpretación",
+      "description": "Inferir, relacionar, sintetizar, identificar idea principal, propósito del autor",
+      "prerequisites": [],
+      "weight_estimate": 0.2,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Lenguaje - Comprensión Lectora"
+    },
+    {
+      "topic_id": "LANG_R3",
+      "test_type": "Lenguaje",
+      "axis": "LANG_ComprensionLectora",
+      "subtopic": "Reflexión y evaluación",
+      "description": "Evaluar credibilidad, detectar sesgos, comparar textos, juicio crítico",
+      "prerequisites": [],
+      "weight_estimate": 0.15,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Lenguaje - Comprensión Lectora"
+    },
+    {
+      "topic_id": "LANG_V1",
+      "test_type": "Lenguaje",
+      "axis": "LANG_Vocabulario",
+      "subtopic": "Vocabulario en contexto",
+      "description": "Significado de palabras, polisemia, context clues, familias léxicas",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.4,
+        "2": 0.4,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Vocabulario"
+    },
+    {
+      "topic_id": "LANG_V2",
+      "test_type": "Lenguaje",
+      "axis": "LANG_Vocabulario",
+      "subtopic": "Figuras retóricas y estilo",
+      "description": "Metáfora, metonimia, ironía, hipérbole, recursos expresivos",
+      "prerequisites": [],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Vocabulario"
+    },
+    {
+      "topic_id": "LANG_G1",
+      "test_type": "Lenguaje",
+      "axis": "LANG_Gramatica",
+      "subtopic": "Morfosintaxis",
+      "description": "Clases de palabras, concordancia, regencia, estructura de oraciones",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Gramática"
+    },
+    {
+      "topic_id": "LANG_G2",
+      "test_type": "Lenguaje",
+      "axis": "LANG_Gramatica",
+      "subtopic": "Cohesión y coherencia",
+      "description": "Conectores, referencias, puntuación, organización textual",
+      "prerequisites": [],
+      "weight_estimate": 0.08,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Gramática"
+    },
+    {
+      "topic_id": "LANG_T1",
+      "test_type": "Lenguaje",
+      "axis": "LANG_TiposTextuales",
+      "subtopic": "Tipos textuales",
+      "description": "Narrativo, descriptivo, expositivo, argumentativo, instructivo, poético",
+      "prerequisites": [],
+      "weight_estimate": 0.1,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Tipos Textuales"
+    },
+    {
+      "topic_id": "LANG_T2",
+      "test_type": "Lenguaje",
+      "axis": "LANG_TiposTextuales",
+      "subtopic": "Estructura textual",
+      "description": "Introducción, desarrollo, conclusión, párrafos, conectores, organización",
+      "prerequisites": [],
+      "weight_estimate": 0.07,
+      "difficulty_distribution": {
+        "1": 0.3,
+        "2": 0.5,
+        "3": 0.2
+      },
+      "official_reference": "DEMRE Lenguaje - Tipos Textuales"
+    },
+    {
+      "topic_id": "LANG_A1",
+      "test_type": "Lenguaje",
+      "axis": "LANG_Argumentacion",
+      "subtopic": "Argumentación",
+      "description": "Tesis, argumentos, contraargumentos, falacias, tipos de razonamiento",
+      "prerequisites": [],
+      "weight_estimate": 0.12,
+      "difficulty_distribution": {
+        "1": 0.2,
+        "2": 0.5,
+        "3": 0.3
+      },
+      "official_reference": "DEMRE Lenguaje - Argumentación"
+    }
+  ]
+}

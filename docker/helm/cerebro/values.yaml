@@ -1,0 +1,585 @@
+# Default values for Cerebro Artificial Helm chart
+# Override with: helm install --set key=value
+
+# =========================================================================
+# GLOBAL SETTINGS
+# =========================================================================
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: "standard"
+  rbac:
+    create: true
+
+# =========================================================================
+# CEREBRO CORE DEPLOYMENT
+# =========================================================================
+cerebro:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: cerebro-artificial
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  resources:
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+  
+  env:
+    - name: CEREBRO_DATA_PATH
+      value: "/data"
+    - name: CEREBRO_CONFIG_PATH
+      value: "/config"
+    - name: CEREBRO_INSTALL_PATH
+      value: "/app"
+    - name: CEREBRO_DB_DIR
+      value: "/data"
+    - name: PYTHONUNBUFFERED
+      value: "1"
+    - name: PYTHONDONTWRITEBYTECODE
+      value: "1"
+  
+  ports:
+    - name: http
+      containerPort: 8080
+      protocol: TCP
+    - name: metrics
+      containerPort: 9090
+      protocol: TCP
+    - name: netbird
+      containerPort: 51820
+      protocol: UDP
+  
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+    exec:
+      command:
+        - python
+        - -m
+        - installation.cli
+        - health
+        - --json
+  
+  readinessProbe:
+    enabled: true
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+    exec:
+      command:
+        - python
+        - -m
+        - installation.cli
+        - status
+        - --json
+  
+  volumeMounts:
+    - name: cerebro-data
+      mountPath: /data
+    - name: cerebro-config
+      mountPath: /config
+    - name: cerebro-logs
+      mountPath: /var/log/cerebro
+  
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - cerebro
+            topologyKey: kubernetes.io/hostname
+
+# =========================================================================
+# SERVICE
+# =========================================================================
+service:
+  enabled: true
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: 9090
+      protocol: TCP
+
+# =========================================================================
+# INGRESS
+# =========================================================================
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  hosts:
+    - host: cerebro.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: cerebro-tls
+      hosts:
+        - cerebro.example.com
+
+# =========================================================================
+# PERSISTENT VOLUMES
+# =========================================================================
+persistence:
+  enabled: true
+  data:
+    enabled: true
+    size: 10Gi
+    accessMode: ReadWriteOnce
+    storageClass: ""
+    annotations: {}
+  config:
+    enabled: true
+    size: 1Gi
+    accessMode: ReadWriteOnce
+  logs:
+    enabled: true
+    size: 2Gi
+    accessMode: ReadWriteOnce
+
+# =========================================================================
+# NETBIRD (VPN Mesh)
+# =========================================================================
+netbird:
+  enabled: false
+  image:
+    repository: netbirdio/netbird
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+    requests:
+      cpu: "100m"
+      memory: "64Mi"
+  setupKey: ""
+  managementUrl: "https://api.netbird.io"
+  persistence:
+    enabled: true
+    size: 1Gi
+  securityContext:
+    privileged: true
+    capabilities:
+      add:
+        - NET_ADMIN
+        - SYS_MODULE
+    devices:
+      - /dev/net/tun
+
+# =========================================================================
+# MONITORING (Prometheus + Grafana + Loki + Alertmanager)
+# =========================================================================
+monitoring:
+  enabled: false
+  
+  prometheus:
+    enabled: true
+    image:
+      repository: prom/prometheus
+      tag: v2.47.0
+    resources:
+      limits:
+        cpu: "1000m"
+        memory: "1Gi"
+      requests:
+        cpu: "200m"
+        memory: "512Mi"
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: ""
+      accessMode: ReadWriteOnce
+    config:
+      global:
+        scrape_interval: 30s
+        evaluation_interval: 30s
+        external_labels:
+          cluster: "cerebro"
+          environment: "production"
+      alerting:
+        alertmanagers:
+          - static_configs:
+              - targets: ["alertmanager:9093"]
+      scrape_configs:
+        - job_name: 'prometheus'
+          static_configs:
+            - targets: ['localhost:9090']
+        - job_name: 'cerebro'
+          static_configs:
+            - targets: ['cerebro:9090']
+          metrics_path: /metrics
+        - job_name: 'kubernetes-apiservers'
+          kubernetes_sd_configs:
+            - role: endpoints
+          scheme: https
+          tls_config:
+            ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+              action: keep
+              regex: default;kubernetes;https
+        - job_name: 'kubernetes-nodes'
+          kubernetes_sd_configs:
+            - role: node
+          scheme: https
+          tls_config:
+            ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+          relabel_configs:
+            - action: labelmap
+              regex: __meta_kubernetes_node_label_(.+)
+        - job_name: 'kubernetes-pods'
+          kubernetes_sd_configs:
+            - role: pod
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+              action: keep
+              regex: true
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+              action: replace
+              target_label: __metrics_path__
+              regex: (.+)
+            - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+              action: replace
+              regex: ([^:]+)(?::\d+)?;(\d+)
+              replacement: $1:$2
+              target_label: __address__
+            - action: labelmap
+              regex: __meta_kubernetes_pod_label_(.+)
+            - source_labels: [__meta_kubernetes_namespace]
+              action: replace
+              target_label: kubernetes_namespace
+            - source_labels: [__meta_kubernetes_pod_name]
+              action: replace
+              target_label: kubernetes_pod_name
+  
+  alertmanager:
+    enabled: true
+    image:
+      repository: prom/alertmanager
+      tag: v0.27.0
+    resources:
+      limits:
+        cpu: "200m"
+        memory: "256Mi"
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+    persistence:
+      enabled: true
+      size: 2Gi
+    config:
+      global:
+        resolve_timeout: 5m
+      route:
+        group_by: ['alertname', 'cluster', 'service']
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 4h
+        receiver: 'default'
+        routes:
+          - match:
+              severity: critical
+            receiver: 'pagerduty'
+            continue: true
+          - match:
+              severity: warning
+            receiver: 'slack'
+            continue: true
+      receivers:
+        - name: 'default'
+          email_configs:
+            - to: 'alerts@cerebro.ai'
+              send_resolved: true
+        - name: 'slack'
+          slack_configs:
+            - api_url: 'https://hooks.slack.com/services/XXX/YYY/ZZZ'
+              channel: '#alerts'
+              send_resolved: true
+              title: '{{ .CommonAnnotations.summary }}'
+              text: '{{ range .Alerts }}{{ .Annotations.description }}\n{{ end }}'
+        - name: 'pagerduty'
+          pagerduty_configs:
+            - service_key: 'PAGERDUTY_KEY'
+              send_resolved: true
+      inhibit_rules:
+        - source_match:
+            severity: 'critical'
+          target_match:
+            severity: 'warning'
+          equal: ['alertname', 'cluster', 'service']
+  
+  grafana:
+    enabled: true
+    image:
+      repository: grafana/grafana
+      tag: 10.2.0
+    adminPassword: "admin"
+    adminUser: "admin"
+    persistence:
+      enabled: true
+      size: 5Gi
+    datasources:
+      datasources.yaml:
+        apiVersion: 1
+        datasources:
+          - name: Prometheus
+            type: prometheus
+            url: http://prometheus:9090
+            access: proxy
+            isDefault: true
+            jsonData:
+              timeInterval: "30s"
+          - name: Loki
+            type: loki
+            url: http://loki:3100
+            access: proxy
+            jsonData:
+              derivedFields:
+                - name: traceID
+                  matcherRegex: "traceID=(\\w+)"
+                  url: "http://tempo:3200/tempo/traces/${__value.raw}"
+                  datasourceUid: tempo
+    dashboards:
+      default:
+        cerebro-overview:
+          json: |
+            {
+              "dashboard": {
+                "title": "Cerebro Overview",
+                "tags": ["cerebro", "overview"],
+                "timezone": "utc",
+                "panels": [
+                  {
+                    "id": 1,
+                    "title": "System CPU Usage",
+                    "type": "graph",
+                    "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+                    "targets": [{"expr": "system_cpu_usage_percent", "legendFormat": "CPU %", "refId": "A"}]
+                  },
+                  {
+                    "id": 2,
+                    "title": "System Memory Usage",
+                    "type": "graph",
+                    "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+                    "targets": [{"expr": "system_memory_usage_percent", "legendFormat": "Memory %", "refId": "A"}]
+                  },
+                  {
+                    "id": 3,
+                    "title": "HTTP Request Rate",
+                    "type": "graph",
+                    "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+                    "targets": [{"expr": "rate(http_requests_total[5m])", "legendFormat": "{{method}} {{path}}", "refId": "A"}]
+                  },
+                  {
+                    "id": 4,
+                    "title": "HTTP Request Duration (p99)",
+                    "type": "graph",
+                    "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+                    "targets": [{"expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))", "legendFormat": "p99", "refId": "A"}]
+                  }
+                ],
+                "time": {"from": "now-1h", "to": "now"},
+                "refresh": "30s"
+              }
+            }
+  
+  loki:
+    enabled: true
+    image:
+      repository: grafana/loki
+      tag: 2.9.0
+    resources:
+      limits:
+        cpu: "500m"
+        memory: "1Gi"
+      requests:
+        cpu: "100m"
+        memory: "256Mi"
+    persistence:
+      enabled: true
+      size: 10Gi
+    config:
+      auth_enabled: false
+      server:
+        http_listen_port: 3100
+        grpc_listen_port: 9096
+      common:
+        path_prefix: /loki
+        storage:
+          filesystem:
+            chunks_directory: /loki/chunks
+            rules_directory: /loki/rules
+        replication_factor: 1
+        ring:
+          instance_addr: 127.0.0.1
+          kvstore:
+            store: inmemory
+      schema_config:
+        configs:
+          - from: 2020-10-24
+            store: boltdb-shipper
+            object_store: filesystem
+            schema: v11
+            index:
+              prefix: index_
+              period: 24h
+      limits_config:
+        reject_old_samples: true
+        reject_old_samples_max_age: 168h
+        ingestion_rate_mb: 10
+        ingestion_burst_size_mb: 20
+      chunk_store_config:
+        max_look_back_period: 30d
+      table_manager:
+        retention_deletes_enabled: true
+        retention_period: 30d
+    service:
+      port: 3100
+
+# =========================================================================
+# REDIS (Caching)
+# =========================================================================
+redis:
+  enabled: false
+  image:
+    repository: redis
+    tag: 7-alpine
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+  persistence:
+    enabled: true
+    size: 2Gi
+  maxmemory: 256mb
+
+# =========================================================================
+# POSTGRESQL (Alternative DB)
+# =========================================================================
+postgresql:
+  enabled: false
+  image:
+    repository: postgres
+    tag: 15-alpine
+  auth:
+    username: cerebro
+    password: ""
+    database: cerebro
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+  persistence:
+    enabled: true
+    size: 10Gi
+
+# =========================================================================
+# SERVICE ACCOUNT & RBAC
+# =========================================================================
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+rbac:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: ["pods", "services", "configmaps", "secrets"]
+      verbs: ["get", "list", "watch"]
+    - apiGroups: ["apps"]
+      resources: ["deployments", "statefulsets"]
+      verbs: ["get", "list", "watch"]
+
+# =========================================================================
+# NETWORK POLICIES
+# =========================================================================
+networkPolicy:
+  enabled: false
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
+
+# =========================================================================
+# POD DISRUPTION BUDGET
+# =========================================================================
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# =========================================================================
+# HORIZONTAL POD AUTOSCALER
+# =========================================================================
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# =========================================================================
+# CONFIGMAP FOR APPLICATION CONFIG
+# =========================================================================
+configMap:
+  enabled: true
+  data:
+    config.yaml: |
+      version: "1.0.0"
+      install_path: /app
+      data_path: /data
+      auto_start: true
+      enable_netbird: false
+      enable_k3s: false
+
+# =========================================================================
+# SECRETS
+# =========================================================================
+secrets:
+  enabled: false
+  data:
+    # netbird-setup-key: ""  # base64 encoded
+    # postgres-password: ""  # base64 encoded
+    # grafana-password: ""   # base64 encoded

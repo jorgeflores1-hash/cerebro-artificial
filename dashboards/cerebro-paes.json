@@ -1,0 +1,361 @@
+{
+  "uid": "2bd818f4",
+  "title": "Cerebro - PAES Module",
+  "description": "",
+  "tags": [
+    "cerebro",
+    "paes",
+    "education"
+  ],
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active Exams",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_exams_active",
+          "legendFormat": "Active",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 2,
+      "title": "Completed Exams (24h)",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "increase(paes_exams_completed_total[24h])",
+          "legendFormat": "Completed",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 3,
+      "title": "Diagnostic Accuracy",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_diagnostic_accuracy",
+          "legendFormat": "Accuracy",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 4,
+      "title": "Avg Exam Duration",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_exam_duration_seconds",
+          "legendFormat": "Duration (s)",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    },
+    {
+      "id": 5,
+      "title": "Diagnostic Accuracy Trend",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "paes_diagnostic_accuracy",
+          "legendFormat": "Accuracy",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        },
+        {
+          "expr": "paes_diagnostic_confidence",
+          "legendFormat": "Confidence",
+          "refId": "B",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Questions Served Rate",
+      "type": "graph",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(paes_questions_served_total[5m])",
+          "legendFormat": "Questions/sec",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Adaptation Events",
+      "type": "graph",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(paes_adaptation_events_total[5m])",
+          "legendFormat": "Events/sec",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "lines": true,
+      "fill": 0.1,
+      "linewidth": 1,
+      "stack": false,
+      "lineInterpolation": "linear",
+      "showPoints": "never",
+      "tooltip": {
+        "mode": "multi",
+        "sort": "desc"
+      },
+      "legend": {
+        "show": true,
+        "displayMode": "list",
+        "placement": "bottom"
+      },
+      "thresholds": [],
+      "mappings": [],
+      "xaxis": {
+        "mode": "time"
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "label": ""
+        },
+        {
+          "format": "short",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Learning Efficiency",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "paes_learning_efficiency",
+          "legendFormat": "Efficiency",
+          "refId": "A",
+          "interval": "",
+          "step": 0
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}",
+      "colorMode": "value",
+      "graphMode": "area",
+      "justifyMode": "auto",
+      "orientation": "auto",
+      "reduceOptions": {
+        "values": [],
+        "calcs": [
+          "lastNotNull"
+        ],
+        "fields": ""
+      },
+      "textMode": "auto",
+      "text": {}
+    }
+  ],
+  "rows": [],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "schemaVersion": 38,
+  "version": 1,
+  "links": [],
+  "editable": true,
+  "gnetId": null,
+  "style": "dark"
+}

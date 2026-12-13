@@ -1,0 +1,132 @@
+{{- if .Values.monitoring.enabled }}
+{{- if .Values.monitoring.loki.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cerebro.fullname" . }}-loki-config
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: loki
+data:
+  loki-config.yaml: |
+    {{- toYaml .Values.monitoring.loki.config | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cerebro.fullname" . }}-loki
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: loki
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.monitoring.loki.service.port }}
+      targetPort: http-metrics
+      protocol: TCP
+      name: http
+    - port: 9096
+      targetPort: grpc
+      protocol: TCP
+      name: grpc
+  selector:
+    {{- include "cerebro.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: loki
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cerebro.fullname" . }}-loki
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: loki
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "cerebro.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: loki
+  template:
+    metadata:
+      labels:
+        {{- include "cerebro.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: loki
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3100"
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "cerebro.serviceAccountName" . }}
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        runAsNonRoot: true
+      containers:
+        - name: loki
+          image: "{{ .Values.monitoring.loki.image.repository }}:{{ .Values.monitoring.loki.image.tag }}"
+          imagePullPolicy: {{ .Values.monitoring.loki.image.pullPolicy }}
+          args:
+            - "-config.file=/etc/loki/loki-config.yaml"
+          ports:
+            - name: http-metrics
+              containerPort: 3100
+              protocol: TCP
+            - name: grpc
+              containerPort: 9096
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.monitoring.loki.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/loki
+            - name: data
+              mountPath: /loki
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http-metrics
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http-metrics
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "cerebro.fullname" . }}-loki-config
+        - name: data
+          {{- if .Values.monitoring.loki.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "cerebro.fullname" . }}-loki-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+{{- if .Values.monitoring.loki.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "cerebro.fullname" . }}-loki-data
+  labels:
+    {{- include "cerebro.labels" . | nindent 4 }}
+    app.kubernetes.io/component: loki
+spec:
+  accessModes:
+    - {{ .Values.monitoring.loki.persistence.accessMode | default "ReadWriteOnce" }}
+  resources:
+    requests:
+      storage: {{ .Values.monitoring.loki.persistence.size }}
+  {{- with .Values.monitoring.loki.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

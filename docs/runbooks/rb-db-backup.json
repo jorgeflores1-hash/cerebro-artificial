@@ -1,0 +1,71 @@
+{
+  "runbook_id": "rb-db-backup",
+  "title": "Database Backup",
+  "description": "Create database backup",
+  "runbook_type": "operational",
+  "severity": "p3_medium",
+  "labels": {
+    "component": "database",
+    "type": "backup"
+  },
+  "steps": [
+    {
+      "step_id": "step1",
+      "title": "Create backup",
+      "description": "Create PostgreSQL dump",
+      "command": "kubectl exec -n cerebro deploy/postgres -- pg_dump -U postgres cerebro > /backup/cerebro_$(date +%Y%m%d_%H%M%S).sql",
+      "expected_output": "Backup file created",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step2",
+      "title": "Verify backup",
+      "description": "Verify backup file exists and is valid",
+      "command": "ls -lh /backup/cerebro_*.sql | tail -1",
+      "expected_output": "Backup file listed with size",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step3",
+      "title": "Upload to remote storage",
+      "description": "Upload backup to S3/GCS",
+      "command": "aws s3 cp /backup/cerebro_$(date +%Y%m%d_%H%M%S).sql s3://cerebro-backups/",
+      "expected_output": "Upload complete",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    },
+    {
+      "step_id": "step4",
+      "title": "Clean old backups",
+      "description": "Remove backups older than 30 days",
+      "command": "find /backup -name 'cerebro_*.sql' -mtime +30 -delete",
+      "expected_output": "Old backups removed",
+      "timeout_seconds": 300,
+      "requires_confirmation": false,
+      "rollback_command": "",
+      "links": []
+    }
+  ],
+  "prerequisites": [
+    "Access to database",
+    "Storage space for backup"
+  ],
+  "estimated_duration_minutes": 30,
+  "created_at": 1797197072.0215502,
+  "updated_at": 1797197072.022072,
+  "version": "1.0",
+  "owner": "platform-team",
+  "tags": [
+    "database",
+    "backup",
+    "operational"
+  ]
+}

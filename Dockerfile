@@ -1,0 +1,124 @@
+# Multi-arch Dockerfile for Cerebro Artificial
+# Build: docker buildx build --platform linux/amd64,linux/arm64 -t cerebro-artificial:latest .
+# Requires Docker Buildx: docker buildx create --use
+
+# =========================================================================
+# BASE STAGE - Common base for all architectures
+# =========================================================================
+FROM --platform=$BUILDPLATFORM python:3.12-slim AS base
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    make \
+    libffi-dev \
+    libssl-dev \
+    sqlite3 \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN groupadd -r cerebro && useradd -r -g cerebro -m -d /home/cerebro -s /bin/bash cerebro
+
+# Set working directory
+WORKDIR /app
+
+# =========================================================================
+# BUILD STAGE - Compile dependencies
+# =========================================================================
+FROM base AS builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
+COPY pyproject.toml ./
+COPY src/ ./src/
+COPY tests/ ./tests/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    pip install --no-cache-dir -e . && \
+    pip install --no-cache-dir pytest pytest-cov
+
+# Run tests
+RUN python -m pytest tests/ -v --tb=short -x
+
+# =========================================================================
+# RUNTIME STAGE - Minimal production image
+# =========================================================================
+FROM base AS runtime
+
+# Install runtime dependencies only
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    sqlite3 \
+    curl \
+    ca-certificates \
+    netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Python packages from builder
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# Copy application code
+COPY --from=builder /app/src ./src
+COPY --from=builder /app/pyproject.toml ./
+
+# Create data directories
+RUN mkdir -p /data/artifacts /data/backups/snapshots /data/netbird /var/log/cerebro && \
+    chown -R cerebro:cerebro /data /var/log/cerebro
+
+# Switch to non-root user
+USER cerebro
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    CEREBRO_DATA_PATH=/data \
+    CEREBRO_CONFIG_PATH=/config \
+    CEREBRO_INSTALL_PATH=/app \
+    CEREBRO_DB_DIR=/data
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "from installation.cli import InstallationCLI; cli = InstallationCLI(db_dir='/data'); import sys; sys.exit(cli.run(['health', '--json']))" || exit 1
+
+# Expose ports
+EXPOSE 8080 9090
+
+# Default command
+ENTRYPOINT ["python", "-m", "installation.cli"]
+CMD ["--help"]
+
+# =========================================================================
+# DEVELOPMENT STAGE - With dev tools
+# =========================================================================
+FROM builder AS development
+
+# Install dev tools
+RUN pip install --no-cache-dir \
+    ipython \
+    ipdb \
+    black \
+    isort \
+    flake8 \
+    mypy \
+    pre-commit
+
+USER cerebro
+WORKDIR /app
+CMD ["bash"]
+
+# =========================================================================
+# ARM64 OPTIMIZED STAGE (optional, for native ARM builds)
+# =========================================================================
+# Note: The base image python:3.12-slim is already multi-arch
+# This stage is just for documentation purposes
+# FROM --platform=linux/arm64 base AS arm64-runtime
+# Same as runtime but could have ARM-specific optimizations

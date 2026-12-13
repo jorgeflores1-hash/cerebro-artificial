@@ -1,0 +1,424 @@
+# ============================================================
+# Cerebro Artificial - Docker Compose Producción
+# Stack completo: Cerebro + Obs + DB + LLM + NetBird
+# ============================================================
+
+version: '3.8'
+
+services:
+  # ============================================================
+  # CEREBRO ENGINE
+  # ============================================================
+  cerebro:
+    image: ghcr.io/cerebro/engine:${CEREBRO_VERSION:-latest}
+    container_name: cerebro-engine
+    restart: unless-stopped
+    environment:
+      - CEREBRO_BRAIN_ID=${CEREBRO_BRAIN_ID:-cerebro-prod}
+      - CEREBRO_DB_PATH=/data/cerebro.db
+      - CEREBRO_DATA_DIR=/data
+      - CEREBRO_LOG_LEVEL=INFO
+      - CEREBRO_ENABLE_LLM_ADAPTERS=true
+      - CEREBRO_SCHEDULER_ENABLED=true
+      - CEREBRO_SCHEDULER_TIMEZONE=America/Santiago
+      - CEREBRO_NETBIRD_ENABLED=true
+    volumes:
+      - cerebro-data:/data
+      - cerebro-config:/config
+      - ./paes:/data/paes:ro
+      - ./questions:/data/questions:ro
+    networks:
+      - cerebro-net
+      - netbird-net
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from src.core.engine import CerebroArtificial; print('OK')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ============================================================
+  # OLLAMA (LLM Local)
+  # ============================================================
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cerebro-ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_ORIGINS=*
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - cerebro-net
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # POSTGRESQL (Para metadatos, auditoría, scheduler)
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: cerebro-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=cerebro
+      - POSTGRES_USER=cerebro
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cerebro_secure_pass}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - cerebro-net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cerebro -d cerebro"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # REDIS (Cache, colas, session)
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: cerebro-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    networks:
+      - cerebro-net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # MINIO (Object storage para backups, artifacts)
+  # ============================================================
+  minio:
+    image: minio/minio:latest
+    container_name: cerebro-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-cerebro}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-cerebro_minio_pass}
+    volumes:
+      - minio-data:/data
+    networks:
+      - cerebro-net
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # PROMETHEUS (Metrics)
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: cerebro-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - cerebro-net
+    ports:
+      - "9090:9090"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # GRAFANA (Dashboards)
+  # ============================================================
+  grafana:
+    image: grafana/grafana:10.1.0
+    container_name: cerebro-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin123}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    volumes:
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      - cerebro-net
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # LOKI (Logs)
+  # ============================================================
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: cerebro-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./monitoring/loki/local-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+    networks:
+      - cerebro-net
+    ports:
+      - "3100:3100"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3100/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # TEMPO (Traces)
+  # ============================================================
+  tempo:
+    image: grafana/tempo:2.3.0
+    container_name: cerebro-tempo
+    restart: unless-stopped
+    command: -config.file=/etc/tempo.yaml
+    volumes:
+      - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/tempo
+    networks:
+      - cerebro-net
+    ports:
+      - "3200:3200"
+      - "4317:4317"  # OTLP gRPC
+      - "4318:4318"  # OTLP HTTP
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3200/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # ALERTMANAGER
+  # ============================================================
+  alertmanager:
+    image: prom/alertmanager:v0.26.0
+    container_name: cerebro-alertmanager
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    networks:
+      - cerebro-net
+    ports:
+      - "9093:9093"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9093/-/healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # NETBIRD (Mesh VPN)
+  # ============================================================
+  netbird:
+    image: netbirdio/netbird:latest
+    container_name: cerebro-netbird
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - NETBIRD_MANAGEMENT_URL=https://api.netbird.io
+      - NETBIRD_SETUP_KEY=${NETBIRD_SETUP_KEY}
+    volumes:
+      - netbird-config:/etc/netbird
+      - netbird-data:/var/lib/netbird
+      - /lib/modules:/lib/modules:ro
+    networks:
+      - netbird-net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "netbird", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # ADMIN CONSOLE
+  # ============================================================
+  admin-console:
+    image: ghcr.io/cerebro/admin-console:${CEREBRO_VERSION:-latest}
+    container_name: cerebro-admin
+    restart: unless-stopped
+    environment:
+      - ADMIN_CONSOLE_HOST=0.0.0.0
+      - ADMIN_CONSOLE_PORT=8443
+      - ADMIN_CONSOLE_CERT_FILE=/certs/tls.crt
+      - ADMIN_CONSOLE_KEY_FILE=/certs/tls.key
+      - ADMIN_CONSOLE_SECRET_KEY=${ADMIN_SECRET_KEY}
+      - CEREBRO_API_URL=http://cerebro:8080
+      - CEREBRO_KUBECONFIG=/kubeconfig
+    volumes:
+      - ./certs:/certs:ro
+      - ${KUBECONFIG_PATH:-/root/.kube/config}:/kubeconfig:ro
+      - admin-console-data:/data
+    networks:
+      - cerebro-net
+    ports:
+      - "8443:8443"
+    depends_on:
+      - cerebro
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "https://localhost:8443/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============================================================
+  # NGINX INGRESS (Reverse proxy + SSL termination)
+  # ============================================================
+  nginx:
+    image: nginx:alpine
+    container_name: cerebro-nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - cerebro-net
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - cerebro
+      - admin-console
+      - grafana
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  cerebro-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+  netbird-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/16
+
+volumes:
+  cerebro-data:
+  cerebro-config:
+  ollama-data:
+  postgres-data:
+  redis-data:
+  minio-data:
+  prometheus-data:
+  grafana-data:
+  loki-data:
+  tempo-data:
+  alertmanager-data:
+  netbird-config:
+  netbird-data:
+  admin-console-data:

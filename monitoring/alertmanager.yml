@@ -1,0 +1,87 @@
+# ============================================================
+# Alertmanager Configuration - Cerebro Artificial
+# ============================================================
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alerts@cerebro.local'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: 'default'
+  routes:
+    # Critical alerts - immediate notification
+    - match:
+        severity: critical
+      receiver: 'critical'
+      continue: true
+    # Warning alerts - batched
+    - match:
+        severity: warning
+      receiver: 'warning'
+      group_wait: 1m
+    # Info alerts - daily digest
+    - match:
+        severity: info
+      receiver: 'info'
+      group_wait: 10m
+
+receivers:
+  - name: 'default'
+    email_configs:
+      - to: 'ops@cerebro.local'
+        send_resolved: true
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#cerebro-alerts'
+        send_resolved: true
+        title: 'Cerebro Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}'
+
+  - name: 'critical'
+    email_configs:
+      - to: 'oncall@cerebro.local'
+        send_resolved: true
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#cerebro-critical'
+        send_resolved: true
+        title: '🔴 CRITICAL: Cerebro Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_KEY}'
+        severity: critical
+
+  - name: 'warning'
+    email_configs:
+      - to: 'team@cerebro.local'
+        send_resolved: true
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#cerebro-warnings'
+        send_resolved: true
+        title: '🟡 WARNING: Cerebro Alert'
+
+  - name: 'info'
+    email_configs:
+      - to: 'logs@cerebro.local'
+        send_resolved: true
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'cluster', 'service']
+  - source_match:
+      alertname: 'Watchdog'
+    target_match_re:
+      alertname: '.*'
+    equal: ['cluster']
