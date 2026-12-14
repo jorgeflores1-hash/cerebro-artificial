@@ -8,10 +8,7 @@ from enum import Enum
 import time
 import uuid
 import random
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "data"))
-from conversion_tables import convert_raw_to_paes, get_percentile, get_performance_level, estimate_paes_with_uncertainty
+from paes.conversion_tables import convert_raw_to_paes, get_percentile, get_performance_level, estimate_paes_with_uncertainty
 
 
 class EvaluationMode(Enum):
@@ -211,3 +208,7 @@ class Examinator:
             "min_score": min(scores) if scores else 0,
             "states": {},
         }
+
+
+# Alias for backward compatibility
+ExaminadorAgent = Examinator

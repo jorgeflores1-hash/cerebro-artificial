@@ -3,7 +3,7 @@ Metamemoria: fiabilidad, relevancia, redundancia, recuperación, retención y ca
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Callable
+from typing import Any, Dict, List, Optional, Callable, Tuple
 from enum import Enum
 import time
 import uuid

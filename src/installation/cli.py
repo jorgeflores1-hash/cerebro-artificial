@@ -629,6 +629,10 @@ Ejemplos:
 
     def _cmd_config(self, parsed) -> int:
         """Gestionar configuración."""
+        if not parsed.config_command:
+            print("Error: Se requiere un subcomando (show, reset, set)")
+            return 1
+        
         manager = self._get_lifecycle_manager()
         status = manager.status()
         
@@ -646,6 +650,10 @@ Ejemplos:
         elif parsed.config_command == "set":
             print(f"🔧 Estableciendo {parsed.key} = {parsed.value}")
             # En implementación real: guardar en config
+        
+        else:
+            print(f"Error: Subcomando desconocido: {parsed.config_command}")
+            return 1
         
         return 0
 

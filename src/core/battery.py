@@ -16,6 +16,22 @@ from .reasoning import ReasoningEngine, ReasoningMethod
 from .learning import LearningEngine
 
 
+@dataclass
+class BatteryConfig:
+    """Configuración para la batería de autonomía."""
+    num_problems_per_category: int = 10
+    categories: List[str] = None
+    timeout_per_problem: int = 30
+    enable_llm_adapters: bool = False
+    llm_adapters: List[str] = None
+    
+    def __post_init__(self):
+        if self.categories is None:
+            self.categories = ["arithmetic", "logic", "search", "probabilistic", "constraint", "procedural"]
+        if self.llm_adapters is None:
+            self.llm_adapters = []
+
+
 class ProblemCategory(Enum):
     ARITHMETIC = "arithmetic"
     LOGIC = "logic"
@@ -72,8 +88,9 @@ class StructuredBattery:
     NO usa ningún LLM externo - solo recursos internos del cerebro.
     """
 
-    def __init__(self, brain: CerebroArtificial):
+    def __init__(self, brain: CerebroArtificial, config: Optional[BatteryConfig] = None):
         self.brain = brain
+        self.config = config or BatteryConfig()
         self.problems: List[BatteryProblem] = []
         self.results: List[BatteryResult] = []
         self._load_standard_problems()

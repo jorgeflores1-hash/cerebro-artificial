@@ -8,10 +8,13 @@ from .examinator import Examinator, EvaluationMode
 from .diagnosis import DiagnosticsEngine, DiagnosticResult
 from .metrics import PAESMetrics, MetricType
 
+# Alias for backward compatibility
+ExaminadorAgent = Examinator
+
 __all__ = [
     "PAESSourceManager", "SourceTier",
     "PAESQuestionBank", "Question", "BankType",
-    "Examinator", "EvaluationMode",
+    "Examinator", "ExaminadorAgent", "EvaluationMode",
     "DiagnosticsEngine", "DiagnosticResult",
     "PAESMetrics", "MetricType",
 ]

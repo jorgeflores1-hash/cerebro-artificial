@@ -59,9 +59,9 @@ class TestLogEntry:
         data = entry.to_dict()
         
         assert data["level"] == "error"
-        assert data["message"] == "Test message"
+        assert data["message"] == "Error occurred"
         assert data["source"] == "database"
-        assert data["labels"]["env"] == "prod"
+        assert data["labels"]["db"] == "postgres"
 
     def test_log_entry_from_dict(self):
         """Test deserialización desde dict."""

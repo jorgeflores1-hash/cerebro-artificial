@@ -10,9 +10,13 @@ services:
   # CEREBRO ENGINE
   # ============================================================
   cerebro:
-    image: ghcr.io/cerebro/engine:${CEREBRO_VERSION:-latest}
     container_name: cerebro-engine
     restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: cerebro-artificial-cerebro:latest
     environment:
       - CEREBRO_BRAIN_ID=${CEREBRO_BRAIN_ID:-cerebro-prod}
       - CEREBRO_DB_PATH=/data/cerebro.db
@@ -22,6 +26,8 @@ services:
       - CEREBRO_SCHEDULER_ENABLED=true
       - CEREBRO_SCHEDULER_TIMEZONE=America/Santiago
       - CEREBRO_NETBIRD_ENABLED=true
+      - CEREBRO_HOST=0.0.0.0
+      - CEREBRO_PORT=8080
     volumes:
       - cerebro-data:/data
       - cerebro-config:/config
@@ -39,11 +45,50 @@ services:
           cpus: '0.5'
           memory: 1G
     healthcheck:
-      test: ["CMD", "python3", "-c", "from src.core.engine import CerebroArtificial; print('OK')"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s
+      start_period: 30s
+
+  # ============================================================
+  # ADMIN CONSOLE
+  # ============================================================
+  admin-console:
+    container_name: cerebro-admin
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile.admin-console
+    image: cerebro-artificial-admin-console:latest
+    environment:
+      - ADMIN_CONSOLE_HOST=0.0.0.0
+      - ADMIN_CONSOLE_PORT=8443
+      - ADMIN_CONSOLE_CERT_FILE=/certs/tls.crt
+      - ADMIN_CONSOLE_KEY_FILE=/certs/tls.key
+      - ADMIN_CONSOLE_SECRET_KEY=${ADMIN_SECRET_KEY}
+      - CEREBRO_API_URL=http://cerebro:8080
+      - CEREBRO_KUBECONFIG=/kubeconfig
+    volumes:
+      - ./certs:/certs:ro
+      - ${KUBECONFIG_PATH:-${HOME}/.kube/config}:/kubeconfig:ro
+      - admin-console-data:/data
+    networks:
+      - cerebro-net
+    ports:
+      - "8443:8443"
+    depends_on:
+      - cerebro
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "https://localhost:8443/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   # ============================================================
   # OLLAMA (LLM Local)
@@ -127,33 +172,34 @@ services:
       retries: 3
 
   # ============================================================
-  # MINIO (Object storage para backups, artifacts)
+  # MINIO (Object storage para backups, artifacts) - OPCIONAL
+  # Descomenta para habilitar (requiere docker login para minio/minio)
   # ============================================================
-  minio:
-    image: minio/minio:latest
-    container_name: cerebro-minio
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-cerebro}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-cerebro_minio_pass}
-    volumes:
-      - minio-data:/data
-    networks:
-      - cerebro-net
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 2G
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: cerebro-minio
+  #   restart: unless-stopped
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     - MINIO_ROOT_USER=${MINIO_ROOT_USER:-cerebro}
+  #     - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-cerebro_minio_pass}
+  #   volumes:
+  #     - minio-data:/data
+  #   networks:
+  #     - cerebro-net
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '1.0'
+  #         memory: 2G
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
 
   # ============================================================
   # PROMETHEUS (Metrics)
@@ -250,13 +296,15 @@ services:
   # TEMPO (Traces)
   # ============================================================
   tempo:
-    image: grafana/tempo:2.3.0
+    build:
+      context: .
+      dockerfile: Dockerfile.tempo
     container_name: cerebro-tempo
     restart: unless-stopped
     command: -config.file=/etc/tempo.yaml
+    image: cerebro-artificial-tempo:latest
     volumes:
       - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
-      - tempo-data:/tempo
     networks:
       - cerebro-net
     ports:
@@ -335,42 +383,6 @@ services:
       retries: 3
 
   # ============================================================
-  # ADMIN CONSOLE
-  # ============================================================
-  admin-console:
-    image: ghcr.io/cerebro/admin-console:${CEREBRO_VERSION:-latest}
-    container_name: cerebro-admin
-    restart: unless-stopped
-    environment:
-      - ADMIN_CONSOLE_HOST=0.0.0.0
-      - ADMIN_CONSOLE_PORT=8443
-      - ADMIN_CONSOLE_CERT_FILE=/certs/tls.crt
-      - ADMIN_CONSOLE_KEY_FILE=/certs/tls.key
-      - ADMIN_CONSOLE_SECRET_KEY=${ADMIN_SECRET_KEY}
-      - CEREBRO_API_URL=http://cerebro:8080
-      - CEREBRO_KUBECONFIG=/kubeconfig
-    volumes:
-      - ./certs:/certs:ro
-      - ${KUBECONFIG_PATH:-/root/.kube/config}:/kubeconfig:ro
-      - admin-console-data:/data
-    networks:
-      - cerebro-net
-    ports:
-      - "8443:8443"
-    depends_on:
-      - cerebro
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 512M
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "https://localhost:8443/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # ============================================================
   # NGINX INGRESS (Reverse proxy + SSL termination)
   # ============================================================
   nginx:
@@ -413,11 +425,11 @@ volumes:
   ollama-data:
   postgres-data:
   redis-data:
-  minio-data:
+  # minio-data:
+  # tempo-data:
   prometheus-data:
   grafana-data:
   loki-data:
-  tempo-data:
   alertmanager-data:
   netbird-config:
   netbird-data:

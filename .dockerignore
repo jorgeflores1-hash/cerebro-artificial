@@ -58,11 +58,6 @@ docs/
 *.md
 !README.md
 
-# Tests
-tests/
-test_*.py
-*_test.py
-
 # CI/CD
 .github/
 .gitlab-ci.yml
@@ -76,3 +71,6 @@ test_*.py
 *.key
 *.pem
 *.crt
+
+# Checkpoints
+.checkpoints/

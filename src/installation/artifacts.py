@@ -31,6 +31,15 @@ except ImportError:
     CRYPTO_AVAILABLE = False
     ed25519 = None
     InvalidSignature = Exception
+    # Dummy classes for type hints when crypto is not available
+    class _Ed25519PrivateKey:
+        pass
+    class _Ed25519PublicKey:
+        pass
+    ed25519 = type('ed25519', (), {
+        'Ed25519PrivateKey': _Ed25519PrivateKey,
+        'Ed25519PublicKey': _Ed25519PublicKey,
+    })
 
 
 class ArtifactType(Enum):

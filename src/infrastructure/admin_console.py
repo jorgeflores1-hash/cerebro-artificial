@@ -4,7 +4,7 @@ Basado en §25 (Etapa 5) - Admin Console
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple, Callable
+from typing import Any, Dict, List, Optional, Tuple, Callable, Set
 from enum import Enum
 import time
 import uuid
@@ -490,6 +490,15 @@ class AdminConsole:
                 # Route
                 path = self.path
                 
+                # Serve Admin UI at /admin/
+                if path == "/admin/" or path == "/admin":
+                    if method == "GET":
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.end_headers()
+                        self.wfile.write(self.console_ref.ADMIN_UI_HTML.encode('utf-8'))
+                        return
+                
                 try:
                     if path == "/api/health" and method == "GET":
                         self._send_json(200, {"status": "ok"})
@@ -936,38 +945,67 @@ def create_admin_console(host: str = "0.0.0.0", port: int = 8443,
     return AdminConsole(host, port, cert_file, key_file, secret_key)
 
 
-if __name__ == "__main__":
+def main():
+    """Entry point para el Admin Console."""
+    import argparse
     import tempfile
+    import subprocess
     
-    # Demo
-    print("=== Admin Console Demo ===")
+    parser = argparse.ArgumentParser(description="Cerebro Admin Console")
+    parser.add_argument("--host", default="0.0.0.0", help="Host to bind")
+    parser.add_argument("--port", type=int, default=8443, help="Port to bind")
+    parser.add_argument("--cert-file", default="", help="SSL certificate file")
+    parser.add_argument("--key-file", default="", help="SSL key file")
+    parser.add_argument("--secret-key", default="", help="JWT secret key")
+    parser.add_argument("--generate-certs", action="store_true", help="Generate self-signed certs")
     
-    with tempfile.TemporaryDirectory() as tmpdir:
-        cert = os.path.join(tmpdir, "cert.pem")
-        key = os.path.join(tmpdir, "key.pem")
-        
-        # Generate self-signed cert for testing
-        import subprocess
-        subprocess.run([
-            "openssl", "req", "-x509", "-newkey", "rsa:2048",
-            "-keyout", key, "-out", cert, "-days", "1", "-nodes",
-            "-subj", "/CN=localhost"
-        ], capture_output=True)
-        
-        console = create_admin_console(
-            host="127.0.0.1",
-            port=8443,
-            cert_file=cert,
-            key_file=key,
-            secret_key="test-secret-key"
-        )
-        
-        print(f"Admin Console creado en https://127.0.0.1:8443")
-        print("Usuario: admin / Contraseña: admin123")
-        
-        # Iniciar servidor (no bloqueante para demo)
+    args = parser.parse_args()
+    
+    cert_file = args.cert_file
+    key_file = args.key_file
+    
+    if args.generate_certs or (not cert_file and not key_file):
+        # Generate self-signed certs
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cert = os.path.join(tmpdir, "cert.pem")
+            key = os.path.join(tmpdir, "key.pem")
+            
+            subprocess.run([
+                "openssl", "req", "-x509", "-newkey", "rsa:2048",
+                "-keyout", key, "-out", cert, "-days", "365", "-nodes",
+                "-subj", "/CN=localhost"
+            ], capture_output=True, check=True)
+            
+            cert_file = cert
+            key_file = key
+            print(f"Generated self-signed certificates: {cert}, {key}")
+    
+    secret_key = args.secret_key or os.getenv("ADMIN_CONSOLE_SECRET_KEY", "change-me-in-production")
+    
+    console = create_admin_console(
+        host=args.host,
+        port=args.port,
+        cert_file=cert_file,
+        key_file=key_file,
+        secret_key=secret_key
+    )
+    
+    print(f"Admin Console starting on {'https' if cert_file else 'http'}://{args.host}:{args.port}")
+    print("Admin UI available at /admin/")
+    print("Default credentials: admin / admin123")
+    
+    try:
         console.start_server()
-        time.sleep(2)
+        # Keep running
+        import signal
+        signal.signal(signal.SIGINT, lambda s, f: console.stop_server())
+        signal.signal(signal.SIGTERM, lambda s, f: console.stop_server())
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
         console.stop_server()
-        
-        print("\n✅ Admin Console module cargado correctamente")
+        print("\nAdmin Console stopped")
+
+
+if __name__ == "__main__":
+    main()

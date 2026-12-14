@@ -23,11 +23,26 @@ from typing import Optional, Tuple, List
 # CONFIGURACIÓN
 # ============================================================
 
-REPO_URL = "https://github.com/jorgeflores1-hash/cerebro-artificial"  # CAMBIAR A TU REPO REAL
+REPO_URL = "https://github.com/jorgeflores1-hash/cerebro-artificial"
 REPO_BRANCH = "main"
-DOCKER_COMPOSE_URL = f"{REPO_URL}/raw/{REPO_BRANCH}/docker-compose.prod.yml"
-ENV_EXAMPLE_URL = f"{REPO_URL}/raw/{REPO_BRANCH}/.env.example"
-SCRIPTS_URL = f"{REPO_URL}/raw/{REPO_BRANCH}/scripts/"
+BASE_URL = f"{REPO_URL}/raw/{REPO_BRANCH}"
+
+# URLs de archivos necesarios
+FILE_URLS = {
+    "docker-compose.prod.yml": f"{BASE_URL}/docker-compose.prod.yml",
+    ".env.example": f"{BASE_URL}/.env.example",
+    "Dockerfile": f"{BASE_URL}/Dockerfile",
+    "Dockerfile.admin-console": f"{BASE_URL}/Dockerfile.admin-console",
+    "Dockerfile.tempo": f"{BASE_URL}/Dockerfile.tempo",
+    "pyproject.toml": f"{BASE_URL}/pyproject.toml",
+    "nginx/nginx.conf": f"{BASE_URL}/nginx/nginx.conf",
+    "monitoring/prometheus.yml": f"{BASE_URL}/monitoring/prometheus.yml",
+    "monitoring/alertmanager.yml": f"{BASE_URL}/monitoring/alertmanager.yml",
+    "monitoring/loki/local-config.yaml": f"{BASE_URL}/monitoring/loki/local-config.yaml",
+    "monitoring/tempo.yaml": f"{BASE_URL}/monitoring/tempo.yaml",
+    "monitoring/grafana/datasources/datasources.yml": f"{BASE_URL}/monitoring/grafana/datasources/datasources.yml",
+    "sql/init.sql": f"{BASE_URL}/sql/init.sql",
+}
 
 # Servicios que se levantan
 SERVICES = [
@@ -307,25 +322,45 @@ def download_file(url: str, dest: Path) -> bool:
 
 def setup_project_directory() -> Path:
     """Crea directorio del proyecto y descarga archivos"""
-    # Directorio en home del usuario
-    if get_os() == "windows":
-        base = Path(os.getenv("USERPROFILE", "~")) / "cerebro-artificial"
-    else:
-        base = Path.home() / "cerebro-artificial"
+    # Usar directorio actual como directorio del proyecto
+    base = Path.cwd() / "cerebro-artificial"
     
     base.mkdir(parents=True, exist_ok=True)
     log(f"Directorio del proyecto: {base}")
     
     # Archivos a descargar
-    files = {
-        "docker-compose.prod.yml": DOCKER_COMPOSE_URL,
-        ".env.example": ENV_EXAMPLE_URL,
-    }
-    
-    for name, url in files.items():
+    # Primero intentamos copiar desde el directorio actual (para desarrollo local)
+    local_base = Path.cwd()
+    for name, url in FILE_URLS.items():
         dest = base / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        
+        # Intentar copiar desde directorio local primero
+        local_src = local_base / name
+        if local_src.exists():
+            if local_src.is_dir():
+                shutil.copytree(local_src, dest, dirs_exist_ok=True)
+            else:
+                shutil.copy2(local_src, dest)
+            log(f"Copiado {name} desde directorio local", "info")
+            continue
+        
+        # Si no existe localmente, descargar de GitHub
+        if dest.exists():
+            log(f"Usando {name} local existente", "info")
+            continue
         if not download_file(url, dest):
             log(f"No se pudo descargar {name}. Usando versión local si existe.", "warn")
+    
+    # Copiar directorios adicionales necesarios para el build (src, tests)
+    for dir_name in ["src", "tests"]:
+        src_dir = local_base / dir_name
+        dest_dir = base / dir_name
+        if src_dir.exists() and src_dir.is_dir():
+            if dest_dir.exists():
+                shutil.rmtree(dest_dir)
+            shutil.copytree(src_dir, dest_dir)
+            log(f"Copiado directorio {dir_name}/ desde directorio local", "info")
     
     # Crear .env si no existe
     env_file = base / ".env"
@@ -404,16 +439,43 @@ def start_stack(project_dir: Path) -> bool:
     """Levanta el stack con Docker Compose"""
     log("Levantando stack Cerebro Artificial...", "step")
     
-    cmd = docker_compose_cmd() + ["-f", "docker-compose.prod.yml", "up", "-d", "--build"]
-    log(f"Ejecutando: {' '.join(cmd)}")
+    cmd_build = docker_compose_cmd() + ["-f", "docker-compose.prod.yml", "build"]
+    log(f"Construyendo imágenes: {' '.join(cmd_build)}")
     
-    # Ejecutar en directorio del proyecto
-    code, out, err = run_cmd(cmd, capture=False, shell=False)
+    import subprocess
+    try:
+        result = subprocess.run(
+            cmd_build,
+            cwd=str(project_dir),
+            capture_output=False,
+            timeout=600
+        )
+        if result.returncode != 0:
+            log("Error construyendo imágenes", "error")
+            return False
+        
+        cmd_up = docker_compose_cmd() + ["-f", "docker-compose.prod.yml", "up", "-d"]
+        log(f"Levantando stack: {' '.join(cmd_up)}")
+        result = subprocess.run(
+            cmd_up,
+            cwd=str(project_dir),
+            capture_output=False,
+            timeout=300
+        )
+        code = result.returncode
+        out = ""
+        err = ""
+    except subprocess.TimeoutExpired:
+        code = -1
+        out = ""
+        err = "Timeout"
+    except Exception as e:
+        code = -1
+        out = ""
+        err = str(e)
     
     if code != 0:
         log("Error levantando stack", "error")
-        if err:
-            log(f"Error: {err}", "error")
         return False
     
     log("Stack iniciado correctamente", "success")
@@ -498,6 +560,12 @@ Directorio de trabajo: {os.getcwd()}
     
     # Paso 3: Levantar stack
     log("Paso 3/5: Levantando contenedores...", "step")
+    
+    # Asegurar que el directorio para tempo existe
+    tempo_dir = Path.home() / "cerebro-tempo"
+    tempo_dir.mkdir(parents=True, exist_ok=True)
+    log(f"Directorio tempo creado: {tempo_dir}", "info")
+    
     if not start_stack(project_dir):
         sys.exit(1)
     

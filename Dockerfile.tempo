@@ -1,0 +1,9 @@
+# Dockerfile for Tempo with pre-created /tempo directory
+FROM grafana/tempo:2.3.0
+
+# Create the /tempo directory with proper permissions if it doesn't exist
+RUN mkdir -p /tempo && chown -R 10001:10001 /tempo 2>/dev/null || true
+
+# Use the default entrypoint
+ENTRYPOINT ["/tempo"]
+CMD ["-config.file=/etc/tempo.yaml"]

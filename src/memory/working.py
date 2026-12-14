@@ -3,7 +3,7 @@ Memoria de trabajo: contexto inmediato de sesión y tareas activas.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import time
 import uuid
 

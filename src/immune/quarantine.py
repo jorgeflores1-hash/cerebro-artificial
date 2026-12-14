@@ -3,7 +3,7 @@ Gestión de cuarentena de variantes anómalas.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Callable
 from enum import Enum
 import time
 import uuid
