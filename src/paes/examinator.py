@@ -129,14 +129,27 @@ class Examinator:
         omitted = 0
 
         for qid in session.questions:
+            # Primero buscar en question_bank (banco interno)
             q = self.question_bank.get_question(qid)
+            # Si no está en question_bank, buscar en almacenamiento temporal de ejercicios externos
+            if not q and hasattr(self, '_external_exercises') and qid in self._external_exercises:
+                ex_data = self._external_exercises[qid]
+                # Crear objeto similar a pregunta para evaluación
+                class ExternalQuestion:
+                    def __init__(self, data):
+                        self.correct_answer = data.get("origin", {}).get("brain_key")
+                        self.metadata = {"origin": data.get("origin", {})}
+                q = ExternalQuestion(ex_data)
             if not q:
                 continue
             given = session.answers.get(qid)
             if given is None:
                 omitted += 1
-            elif given == q.correct_answer:
+            elif q.correct_answer is not None and given == q.correct_answer:
                 correct += 1
+            elif q.correct_answer is None:
+                # Fuera de cobertura: no suma a correct/incorrect
+                omitted += 1
             else:
                 incorrect += 1
 
@@ -173,7 +186,13 @@ class Examinator:
             # Agregar información de las preguntas externas
             for qid in session.questions:
                 q = self.question_bank.get_question(qid)
-                if q and q.metadata.get("origin"):
+                if not q and hasattr(self, '_external_exercises') and qid in self._external_exercises:
+                    ex_data = self._external_exercises[qid]
+                    if ex_data.get("origin"):
+                        question_origin = ex_data["origin"].copy()
+                        question_origin["question_id"] = qid
+                        question_origins.append(question_origin)
+                elif q and q.metadata.get("origin"):
                     question_origin = q.metadata["origin"].copy()
                     question_origin["question_id"] = qid
                     question_origins.append(question_origin)
@@ -320,36 +339,10 @@ class Examinator:
             self._external_exercise_counter += 1
             unique_exercise_id = f"ext_{response.exercise_id}_{self._external_exercise_counter}"
             
-            # Guardar en almacenamiento temporal para submit_answer_external
+            # Guardar SOLO en almacenamiento temporal (NO en question_bank)
+            # Los ejercicios externos no pertenecen a ningún banco PAES
             self._external_exercises[unique_exercise_id] = question_data
-            from .questions import Question, BankType, DifficultyLevel
-            q = Question(
-                question_id=unique_exercise_id,
-                test_type="M1",
-                axis="algebra",
-                subtopic=skill,
-                skill=skill,
-                difficulty=DifficultyLevel.INTERMEDIATE,
-                difficulty_estimate=0.5,
-                source_tier="F5",
-                source_ref=f"provider:{response.provider_type}",
-                question_text=response.content,
-                options=response.options,
-                correct_answer=brain_key,  # Usar la clave del cerebro para evaluación
-                explanation=response.explanation,
-                metadata={
-                    "origin": {
-                        "provider": response.provider_type,
-                        "intervention_class": intervention_class,
-                        "external_key_verified": verification,
-                        "external_key": response.proposed_key,
-                        "brain_key": brain_key
-                    }
-                },
-                bank_type=BankType.TRAINING  # Práctica externa: banco de entrenamiento, NO reservado
-            )
-            self.question_bank.add_question(q)
-            questions.append(q.question_id)
+            questions.append(unique_exercise_id)
 
         session = ExamSession(
             test_type="M1",
@@ -597,13 +590,6 @@ class Examinator:
             ex_data['origin']['discrepancy'] = discrepancy
             ex_data['origin']['external_key_verified'] = external_key_verified
             ex_data['origin']['intervention_class'] = final_classification
-
-        # También actualizar metadata de la pregunta en question_bank para complete_exam
-        q = self.question_bank.get_question(question_id)
-        if q and q.metadata.get("origin"):
-            q.metadata["origin"]["discrepancy"] = discrepancy
-            q.metadata["origin"]["external_key_verified"] = external_key_verified
-            q.metadata["origin"]["intervention_class"] = final_classification
 
         result = {
             "correct": is_correct,

@@ -1138,11 +1138,19 @@ class CerebroArtificial:
             # Preparar evidencia con información real de la sesión
             question_origins = []
             for qid in session.questions:
+                # Primero buscar en question_bank (banco interno)
                 q = self.paes_examinator.question_bank.get_question(qid)
                 if q and q.metadata.get("origin"):
                     question_origin = q.metadata["origin"].copy()
                     question_origin["question_id"] = qid
                     question_origins.append(question_origin)
+                # Si no está en question_bank, buscar en _external_exercises
+                elif hasattr(self.paes_examinator, '_external_exercises') and qid in self.paes_examinator._external_exercises:
+                    ex_data = self.paes_examinator._external_exercises[qid]
+                    if ex_data.get("origin"):
+                        question_origin = ex_data["origin"].copy()
+                        question_origin["question_id"] = qid
+                        question_origins.append(question_origin)
 
             # Determinar verificación real de la primera pregunta (asumiendo 1 ejercicio)
             external_key_verified = False
