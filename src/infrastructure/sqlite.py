@@ -201,7 +201,7 @@ class BrainSchema:
                 source_ref TEXT,
                 question_text TEXT NOT NULL,
                 options TEXT,  -- JSON array
-                correct_answer TEXT NOT NULL,
+                correct_answer TEXT,  -- Nullable para ejercicios fuera de cobertura
                 explanation TEXT,
                 prerequisites TEXT,  -- JSON array
                 distractors_analysis TEXT,  -- JSON

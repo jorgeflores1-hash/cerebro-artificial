@@ -58,6 +58,7 @@ from agents.examinador import ExaminadorAgent
 from agents.supervisor import SupervisorAgent
 
 from interface.base import LLMAdapter, ResolutionClass
+from infrastructure.adapters.external_exercise_provider import ExerciseProviderFactory
 from interface.classifier import ResolutionClassifier
 from interface.ollama import OllamaAdapter
 from interface.nvidia import NVIDIAAdapter
@@ -145,7 +146,11 @@ class CerebroArtificial:
         # --- Módulo PAES ---
         self.paes_sources = PAESSourceManager()
         self.paes_questions = PAESQuestionBank()
-        self.paes_examinator = Examinator(self.paes_questions)
+
+        # Configurar proveedor externo de ejercicios
+        self._setup_exercise_provider()
+
+        self.paes_examinator = Examinator(self.paes_questions, external_provider=self.exercise_provider)
         self.paes_diagnostics = DiagnosticsEngine(self.paes_questions, self.paes_examinator)
         self.paes_metrics = PAESMetrics()
 
@@ -187,7 +192,7 @@ class CerebroArtificial:
     # INICIALIZACIÓN Y PERSISTENCIA
     # ============================================================
 
-    def initialize(self, db_path: str = None) -> bool:
+    async def initialize(self, db_path: str = None) -> bool:
         """Inicializa el cerebro: BD, esquema, datos base."""
         try:
             path = db_path or self.config.db_path or f"data/{self.brain_id}.db"
@@ -202,6 +207,9 @@ class CerebroArtificial:
 
             # Cargar preguntas PAES desde SQLite
             self._load_paes_questions()
+
+            # Configurar proveedor externo de ejercicios
+            self._setup_exercise_provider()
 
             self.state = BrainState.RESTING
             self._audit("system", "initialize", "brain", self.brain_id, details={"version": self.version})
@@ -278,11 +286,18 @@ class CerebroArtificial:
         self.active_gene = master_gene
         self.active_generation = gen
 
+    def _setup_exercise_provider(self):
+        """Configura proveedor externo de ejercicios PAES."""
+        from src.infrastructure.adapters.external_exercise_provider import ExerciseProviderFactory
+
+        # Usar create_from_env que respeta el mock inyectado para tests
+        self.exercise_provider = ExerciseProviderFactory.create_from_env()
+
     def _load_state(self):
         """Carga estado COMPLETO previo desde SQLite."""
         if not self.sqlite:
             return
-        
+
         # 1. Cargar memoria episódica
         episodes = self.sqlite.get_episodes(limit=10000)
         for ep_data in episodes:
@@ -374,7 +389,7 @@ class CerebroArtificial:
                 status=g_data["status"],
             )
             self.gene_bank.genes[gene.gene_id] = gene
-        
+
         generations = self.sqlite.get_generations(limit=1000)
         for gen_data in generations:
             from genetic.gene import Generation
@@ -388,7 +403,7 @@ class CerebroArtificial:
                 metrics=json.loads(gen_data["metrics"]) if isinstance(gen_data["metrics"], str) else gen_data["metrics"],
             )
             self.gene_bank.generations[gen.generation_id] = gen
-            
+
             # Restaurar gen activo
             if gen_data["status"] == "active":
                 gene = self.gene_bank.get_gene(gen_data["gene_id"])
@@ -439,7 +454,7 @@ class CerebroArtificial:
                     difficulty = DifficultyLevel.INTERMEDIATE
                 else:
                     difficulty = DifficultyLevel.ADVANCED
-                
+
                 q = Question(
                     question_id=q_data["question_id"],
                     test_type=q_data["test_type"],
@@ -485,7 +500,7 @@ class CerebroArtificial:
                 status=e_data["status"],
             )
             self.paes_examinator.sessions[session.session_id] = session
-        
+
         # Cargar diagnósticos
         diagnostics = self.sqlite.get_diagnostics(limit=1000)
         for d_data in diagnostics:
@@ -505,10 +520,10 @@ class CerebroArtificial:
         """Guarda estado COMPLETO en SQLite usando SQL directo para evitar problemas con métodos wrapper."""
         if not self.sqlite:
             return
-        
+
         conn = self.sqlite._get_conn()
         cursor = conn.cursor()
-        
+
         try:
             # 1. Memoria episódica
             for ep in self.episodic.episodes.values():
@@ -519,7 +534,7 @@ class CerebroArtificial:
                 """, (ep.episode_id, ep.episode_type.value, ep.timestamp, ep.subject, ep.topic, json.dumps(ep.content),
                       ep.outcome, ep.duration_ms, ep.help_level, ep.retention_score, ep.last_reviewed, ep.review_count,
                       json.dumps(ep.metadata)))
-            
+
             # 2. Memoria semántica
             for concept in self.semantic.concepts.values():
                 cursor.execute("""
@@ -529,7 +544,7 @@ class CerebroArtificial:
                 """, (concept.concept_id, concept.name, concept.description, concept.subject,
                       json.dumps(concept.attributes), json.dumps(concept.relationships), concept.confidence,
                       json.dumps(concept.source_refs), concept.version, concept.created_at, concept.updated_at))
-            
+
             # 3. Memoria procedimental
             for proc in self.procedural.procedures.values():
                 cursor.execute("""
@@ -542,7 +557,7 @@ class CerebroArtificial:
                       json.dumps(proc.preconditions), json.dumps(proc.postconditions),
                       json.dumps(proc.applicability), proc.success_rate, proc.usage_count,
                       proc.avg_duration_ms, proc.source, proc.version, proc.created_at, proc.updated_at))
-            
+
             # 4. Genético: genes
             for gene in self.gene_bank.genes.values():
                 cursor.execute("""
@@ -557,7 +572,7 @@ class CerebroArtificial:
                       json.dumps(gene.metrics), json.dumps(gene.evidence_refs),
                       json.dumps(gene.compatibility), gene.cost_estimate,
                       gene.content_hash, gene.status))
-            
+
             # 5. Genético: generaciones
             for gen in self.gene_bank.generations.values():
                 cursor.execute("""
@@ -568,7 +583,7 @@ class CerebroArtificial:
                       gen.validated_at, gen.promoted_at, gen.deprecated_at,
                       json.dumps(gen.metrics), json.dumps(gen.evidence_refs),
                       json.dumps(gen.test_results), json.dumps(gen.rollback_info)))
-            
+
             # 6. Genético: familias
             for fam in self.gene_bank.families.values():
                 cursor.execute("""
@@ -579,35 +594,33 @@ class CerebroArtificial:
                       json.dumps(fam.class_ids), json.dumps(fam.subclass_ids),
                       json.dumps(fam.activation_rules), fam.cooperation_protocol,
                       fam.version, fam.content_hash, fam.created_at))
-            
+
             # 7. Métricas de sesión
             self.sqlite.save_session_metrics(self.brain_id, self.session_metrics)
-            
+
             # 8. Preguntas PAES
             for bank_type, question_ids in self.paes_questions.by_bank.items():
                 for qid in question_ids:
                     q = self.paes_questions.questions.get(qid)
                     if q:
                         self.sqlite.add_question(q.to_dict())
-            
+
             # 9. Exámenes PAES
             for session in self.paes_examinator.sessions.values():
                 self.sqlite.add_exam({
                     "session_id": session.session_id,
                     "test_type": session.test_type,
-                    "mode": session.mode.value,
-                    "num_questions": session.num_questions,
+                    "mode": session.mode.value if hasattr(session.mode, 'value') else session.mode,
+                    "num_questions": len(session.questions),
                     "questions": session.questions,
                     "answers": session.answers,
                     "started_at": session.started_at,
-                    "completed_at": session.completed_at,
-                    "score": session.score,
-                    "status": session.status,
+                    "completed_at": session.ended_at,
                 })
-            
+
             # 10. Métricas de sesión
             self.sqlite.save_session_metrics(self.brain_id, self.session_metrics)
-            
+
             conn.commit()
         except Exception as e:
             conn.rollback()
@@ -1074,12 +1087,35 @@ class CerebroArtificial:
 
     def schedule_exam(self, test_type: str, mode: EvaluationMode = EvaluationMode.BOT,
                       num_questions: int = 50) -> str:
-        """Programa ensayo quincenal."""
+        """Programa ensayo quincenal (banco interno)."""
         session = self.paes_examinator.create_exam(test_type, mode, num_questions=num_questions)
+        return session.session_id
+
+    async def schedule_exam_external(self, test_type: str, mode: EvaluationMode = EvaluationMode.BOT,
+                              num_questions: int = 10, time_limit_min: int = 30,
+                              skill: str = None, difficulty: str = None,
+                              objective: str = "practice") -> str:
+        """Programa práctica con proveedor externo (Nemotron, Gemini, Mock)."""
+        if not self.paes_examinator.external_provider:
+            raise ValueError("No hay proveedor externo configurado. Configure EXERCISE_PROVIDER_TYPE.")
+
+        session = await self.paes_examinator.create_exam_external(
+            test_type=test_type,
+            mode=mode,
+            num_questions=num_questions,
+            time_limit_min=30,
+            skill=skill,
+            difficulty=difficulty,
+            objective=objective
+        )
         return session.session_id
 
     def submit_exam_answer(self, session_id: str, question_id: str, answer: str) -> bool:
         return self.paes_examinator.submit_answer(session_id, question_id, answer)
+
+    async def submit_exam_answer_external(self, session_id: str, question_id: str, answer: str) -> Dict:
+        """Envía respuesta y evalúa con clasificación de intervención."""
+        return self.paes_examinator.submit_answer_external(session_id, question_id, answer)
 
     def complete_exam(self, session_id: str) -> Dict:
         result = self.paes_examinator.complete_exam(session_id)
@@ -1087,6 +1123,99 @@ class CerebroArtificial:
             "eval_id": result.eval_id,
             "correct": result.correct,
             "incorrect": result.incorrect,
+            "estimated_score": result.estimated_score,
+            "uncertainty": result.score_uncertainty,
+            "metadata": result.metadata,
+        }
+
+    async def complete_exam_external(self, session_id: str) -> Dict:
+        """Completa examen externo y devuelve resultado con metadatos de intervención."""
+        result = self.paes_examinator.complete_exam(session_id)
+
+        # Guardar sesión en BD
+        session = self.paes_examinator.sessions.get(session_id)
+        if session:
+            # Preparar evidencia con información real de la sesión
+            question_origins = []
+            for qid in session.questions:
+                q = self.paes_examinator.question_bank.get_question(qid)
+                if q and q.metadata.get("origin"):
+                    question_origin = q.metadata["origin"].copy()
+                    question_origin["question_id"] = qid
+                    question_origins.append(question_origin)
+
+            # Determinar verificación real de la primera pregunta (asumiendo 1 ejercicio)
+            external_key_verified = False
+            external_key = "A"
+            # Buscar en almacenamiento temporal de ejercicios externos
+            brain_key = None
+            external_key = "A"
+            discrepancy = False
+            external_key_verified = False
+            intervention_class = "delegada"
+
+            if session.questions:
+                qid = session.questions[0]
+                # Primero intentar en question_bank (compatibilidad)
+                q = self.paes_examinator.question_bank.get_question(qid)
+                origin = None
+                if q and q.metadata.get("origin"):
+                    origin = q.metadata["origin"]
+                # Si no está en question_bank, buscar en _external_exercises
+                elif hasattr(self.paes_examinator, '_external_exercises') and qid in self.paes_examinator._external_exercises:
+                    origin = self.paes_examinator._external_exercises[qid].get("origin", {})
+
+                if origin:
+                    external_key = origin.get("external_key", "A")
+                    brain_key = origin.get("brain_key")
+                    verification = origin.get("external_key_verified", False)
+                    external_key_verified = verification
+                    discrepancy = not verification if brain_key is not None else False
+                    intervention_class = origin.get("intervention_class", "delegada")
+
+            evidence_data = {
+                "strategy_used": session.external_metadata.get("strategy_used", "external_exercise"),
+                "intervention_class": intervention_class,
+                "external_key_verified": external_key_verified,
+                "external_key": external_key,
+                "brain_key": brain_key,
+                "discrepancy": discrepancy
+            }
+            self.sqlite.add_exam({
+                "session_id": session.session_id,
+                "test_type": session.test_type,
+                "started_at": session.started_at,
+                "ended_at": session.ended_at,
+                "duration_planned": session.time_limit_seconds,
+                "duration_effective": int(session.ended_at - session.started_at) if session.ended_at else 0,
+                "genotype": session.external_metadata.get("genotype", ""),
+                "activities": json.dumps(session.external_metadata),
+                "evidence": evidence_data,  # Dict, no JSON string - add_exam hará json.dumps
+                "result": json.dumps({
+                    "eval_id": result.eval_id,
+                    "correct": result.correct,
+                    "incorrect": result.incorrect,
+                    "omitted": result.omitted,
+                    "total_time_seconds": result.total_time_seconds,
+                    "estimated_score": result.estimated_score,
+                    "uncertainty": result.score_uncertainty,
+                    "metadata": result.metadata
+                }),
+                "closure_criterion": "completed",
+                "metadata": json.dumps(result.metadata)
+            })
+
+        # Para fuera de cobertura, correct debe ser null
+        correct_value = result.correct
+        if brain_key is None:
+            correct_value = None
+
+        return {
+            "eval_id": result.eval_id,
+            "correct": correct_value,
+            "incorrect": result.incorrect,
+            "omitted": result.omitted,
+            "total_time_seconds": result.total_time_seconds,
             "estimated_score": result.estimated_score,
             "uncertainty": result.score_uncertainty,
             "metadata": result.metadata,
