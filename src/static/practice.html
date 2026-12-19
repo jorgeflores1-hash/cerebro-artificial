@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerebro M1 - Práctica de Cuadráticas</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+        header p { opacity: 0.9; font-size: 1rem; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        .status-healthy { background: #4ade80; color: #166534; }
+        .status-loading { background: #fbbf24; color: #92400e; }
+        .status-error { background: #f87171; color: #991b1b; }
+
+        main { padding: 30px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 300px;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a6fd6; transform: translateY(-1px); }
+        .btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #e5e7eb; color: #374151; }
+        .btn-secondary:hover { background: #d1d5db; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+
+        .exercise-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        .exercise-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #1f2937;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option:hover { border-color: #667eea; background: #f0f4ff; }
+        .option.selected { border-color: #667eea; background: #f0f4ff; }
+        .option.correct { border-color: #4ade80; background: #f0fdf4; }
+        .option.incorrect { border-color: #f87171; background: #fef2f2; }
+        .option.unverifiable { border-color: #fbbf24; background: #fffbeb; }
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .option-letter.default { background: #e5e7eb; color: #374151; }
+        .option-letter.selected { background: #667eea; color: white; }
+        .option-letter.correct { background: #4ade80; color: white; }
+        .option-letter.incorrect { background: #f87171; color: white; }
+        .option-letter.unverifiable { background: #fbbf24; color: #92400e; }
+        .option-text { flex: 1; font-size: 1rem; color: #1f2937; }
+
+        .result-card {
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .result-card.correct { background: #f0fdf4; border: 2px solid #4ade80; }
+        .result-card.incorrect { background: #fef2f2; border: 2px solid #f87171; }
+        .result-card.unverifiable { background: #fffbeb; border: 2px solid #fbbf24; }
+        .result-icon { font-size: 3rem; margin-bottom: 12px; }
+        .result-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+        .result-text { color: #6b7280; margin-bottom: 16px; }
+        .result-details { font-size: 0.9rem; color: #9ca3af; font-family: monospace; background: #f3f4f6; padding: 12px; border-radius: 8px; text-align: left; }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            color: #991b1b;
+        }
+        .session-info {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding: 16px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        .session-info span { font-family: monospace; background: white; padding: 4px 8px; border-radius: 4px; }
+
+        .retry-notice {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            color: #92400e;
+        }
+
+        footer {
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            padding: 20px 30px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Cerebro M1 - Práctica de Cuadráticas</h1>
+            <p>Práctica M1 con proveedor externo (Mock/Nemotron)</p>
+            <span id="healthStatus" class="status-badge status-loading">Verificando salud...</span>
+        </header>
+
+        <main>
+            <!-- Pantalla 1: Inicio -->
+            <section id="section-start" class="section active">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <svg width="80" height="80" viewBox="0 0 100 100" style="margin-bottom: 20px;">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#667eea" stroke-width="4"/>
+                        <path d="M30 50 L45 65 L70 35" fill="none" stroke="#667eea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h2 style="font-size: 1.5rem; color: #1f2937; margin-bottom: 12px;">Práctica M1 - Ecuaciones Cuadráticas</h2>
+                    <p style="color: #6b7280; margin-bottom: 24px;">Inicia una práctica con ecuaciones cuadráticas verificables. El cerebro resolverá independientemente y verificará la clave del proveedor.</p>
+                    <div class="info-box">
+                        <strong>Configuración:</strong><br>
+                        Skill: <strong>ecuaciones_cuadraticas</strong><br>
+                        Dificultad: <strong>media (rational_roots)</strong><br>
+                        Objetivo: <strong>practice</strong>
+                    </div>
+                </div>
+                <button id="btn-start" class="btn btn-primary" onclick="startPractice()">
+                    <span class="spinner hidden" id="spinner-start"></span>
+                    <span>Iniciar Práctica</span>
+                </button>
+            </section>
+
+            <!-- Pantalla 2: Ejercicio -->
+            <section id="section-exercise" class="section">
+                <div class="session-info" id="sessionInfo" style="display: none;"></div>
+                <div class="exercise-card">
+                    <h3 style="margin-bottom: 16px; color: #1f2937;">Enunciado</h3>
+                    <div id="exerciseContent" class="exercise-content"></div>
+                    <h3 style="margin: 20px 0 12px; color: #1f2937;">Alternativas</h3>
+                    <div id="optionsList" class="options-list"></div>
+                </div>
+                <button id="btn-submit" class="btn btn-primary" onclick="submitAnswer()" disabled>
+                    <span class="spinner hidden" id="spinner-submit"></span>
+                    <span>Confirmar Respuesta</span>
+                </button>
+            </section>
+
+            <!-- Pantalla 3: Resultado -->
+            <section id="section-result" class="section">
+                <div id="resultCard" class="result-card">
+                    <div id="resultIcon" class="result-icon"></div>
+                    <h3 id="resultTitle" class="result-title"></h3>
+                    <p id="resultText" class="result-text"></div>
+                    <div id="resultDetails" class="result-details hidden"></div>
+                </div>
+                <div id="retryNotice" class="retry-notice hidden">
+                    <strong>⚠️ El cierre falló.</strong> Puedes reintentar el cierre sin generar un nuevo ejercicio.
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button id="btn-retry-complete" class="btn btn-danger" onclick="retryComplete()" style="flex: 1; display: none;">
+                        <span class="spinner hidden" id="spinner-retry"></span>
+                        <span>Reintentar Cierre</span>
+                    </button>
+                    <button id="btn-new-practice" class="btn btn-primary" onclick="newPractice()" style="flex: 1;">
+                        Nueva Práctica
+                    </button>
+                </div>
+            </section>
+
+            <!-- Pantalla 4: Regresión k (fuera de cobertura) -->
+            <section id="section-k" class="section">
+                <div class="exercise-card">
+                    <h3 style="margin-bottom: 16px; color: #1f2937;">Caso Fuera de Cobertura: Parámetro k</h3>
+                    <div class="exercise-content" id="kContent"></div>
+                    <p style="color: #6b7280; font-size: 0.9rem;">Este ejercicio tiene un parámetro simbólico <code>k</code>. El cerebro no puede resolverlo (fuera de cobertura).</p>
+                    <div class="options-list" id="kOptions"></div>
+                </div>
+                <button id="btn-k-submit" class="btn btn-primary" onclick="submitKAnswer()" disabled>
+                    <span class="spinner hidden" id="spinner-k-submit"></span>
+                    <span>Confirmar Respuesta</span>
+                </button>
+                <button id="btn-k-complete" class="btn btn-secondary" onclick="completeK()" style="margin-top: 12px; display: none;">
+                    Cerrar Sesión k
+                </button>
+            </section>
+
+            <!-- Pantalla 5: Resultado k -->
+            <section id="section-k-result" class="section">
+                <div id="kResultCard" class="result-card unverifiable">
+                    <div class="result-icon">⚠️</div>
+                    <h3 id="kResultTitle" class="result-title">Fuera de Cobertura</h3>
+                    <p id="kResultText" class="result-text">El cerebro no puede resolver ecuaciones con parámetros simbólicos.</p>
+                    <div id="kResultDetails" class="result-details"></div>
+                </div>
+                <button class="btn btn-primary" onclick="newPractice()" style="margin-top: 24px;">Nueva Práctica</button>
+            </section>
+        </main>
+
+        <footer>
+            Cerebro Artificial M1 · Práctica Local · API v1
+        </footer>
+    </div>
+
+    <script>
+        // Estado global
+        let sessionId = null;
+        let exerciseId = null;
+        let selectedOption = null;
+        let kSessionId = null;
+        let kExerciseId = null;
+        let kSelectedOption = null;
+        let completeFailed = false;
+
+        // Elementos DOM
+        const sections = {
+            start: document.getElementById('section-start'),
+            exercise: document.getElementById('section-exercise'),
+            result: document.getElementById('section-result'),
+            k: document.getElementById('section-k'),
+            kResult: document.getElementById('section-k-result')
+        };
+        const healthStatus = document.getElementById('healthStatus');
+        const sessionInfo = document.getElementById('sessionInfo');
+        const exerciseContent = document.getElementById('exerciseContent');
+        const optionsList = document.getElementById('optionsList');
+        const kContent = document.getElementById('kContent');
+        const kOptions = document.getElementById('kOptions');
+
+        // Utilidades
+        function showSection(name) {
+            Object.values(sections).forEach(s => s.classList.remove('active'));
+            sections[name].classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            const spinner = document.getElementById('spinner-' + btnId.replace('btn-', ''));
+            if (loading) {
+                btn.disabled = true;
+                if (spinner) spinner.classList.remove('hidden');
+            } else {
+                btn.disabled = false;
+                if (spinner) spinner.classList.add('hidden');
+            }
+        }
+
+        function showError(message) {
+            const existing = document.querySelector('.error-box');
+            if (existing) existing.remove();
+            const div = document.createElement('div');
+            div.className = 'error-box';
+            div.textContent = message;
+            document.querySelector('main').prepend(div);
+            setTimeout(() => div.remove(), 5000);
+        }
+
+        // Health check
+        async function checkHealth() {
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                healthStatus.textContent = data.status === 'healthy' ? 'Saludable ✓' : 'Degradado';
+                healthStatus.className = 'status-badge ' + (data.status === 'healthy' ? 'status-healthy' : 'status-error');
+            } catch (e) {
+                healthStatus.textContent = 'Error de conexión';
+                healthStatus.className = 'status-badge status-error';
+            }
+        }
+
+        // 1. INICIAR PRÁCTICA (cuadráticas verificables)
+        async function startPractice() {
+            setLoading('btn-start', true);
+            try {
+                const res = await fetch('/api/v1/paes/practice/start?skill=ecuaciones_cuadraticas&difficulty=rational_roots&objective=practice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error al iniciar práctica');
+                const data = await res.json();
+                sessionId = data.session_id;
+                exerciseId = data.exercise.exercise_id;
+                showExercise(data.exercise);
+                showSection('exercise');
+            } catch (e) {
+                showError('Error al iniciar: ' + e.message);
+            } finally {
+                setLoading('btn-start', false);
+            }
+        }
+
+        function showExercise(exercise) {
+            sessionInfo.style.display = 'flex';
+            sessionInfo.innerHTML = `
+                <span>Sesión: ${sessionId.slice(0,12)}...</span>
+                <span>Ejercicio: ${exercise.exercise_id}</span>
+            `;
+            exerciseContent.textContent = exercise.content;
+            optionsList.innerHTML = '';
+            selectedOption = null;
+            document.getElementById('btn-submit').disabled = true;
+            exercise.options.forEach((opt, i) => {
+                const letter = String.fromCharCode(65 + i);
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.onclick = () => selectOption(letter, div);
+                div.innerHTML = `
+                    <span class="option-letter default" data-letter="${letter}">${letter}</span>
+                    <span class="option-text">${opt}</span>
+                `;
+                optionsList.appendChild(div);
+            });
+        }
+
+        function selectOption(letter, element) {
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('.option-letter').classList.remove('selected');
+                opt.querySelector('.option-letter').classList.add('default');
+            });
+            element.classList.add('selected');
+            element.querySelector('.option-letter').classList.remove('default');
+            element.querySelector('.option-letter').classList.add('selected');
+            selectedOption = letter;
+            document.getElementById('btn-submit').disabled = false;
+        }
+
+        // 2. ENVIAR RESPUESTA
+        async function submitAnswer() {
+            if (!selectedOption) return;
+            setLoading('btn-submit', true);
+            try {
+                const res = await fetch(`/api/v1/paes/practice/answer?session_id=${sessionId}&question_id=${exerciseId}&answer=${selectedOption}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error al enviar respuesta');
+                const data = await res.json();
+                showResult(data);
+                showSection('result');
+            } catch (e) {
+                showError('Error al responder: ' + e.message);
+            } finally {
+                setLoading('btn-submit', false);
+            }
+        }
+
+        function showResult(data) {
+            const card = document.getElementById('resultCard');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const text = document.getElementById('resultText');
+            const details = document.getElementById('resultDetails');
+            const retryBtn = document.getElementById('btn-retry-complete');
+
+            card.className = 'result-card';
+            if (data.correct === true) {
+                card.classList.add('correct');
+                icon.textContent = '✅';
+                title.textContent = '¡Correcto!';
+                text.textContent = `Tu respuesta coincide con la clave del cerebro.`;
+            } else if (data.correct === false) {
+                card.classList.add('incorrect');
+                icon.textContent = '❌';
+                title.textContent = 'Incorrecto';
+                text.textContent = `La clave del cerebro era: ${data.brain_key}.`;
+            } else {
+                card.classList.add('unverifiable');
+                icon.textContent = '⚠️';
+                title.textContent = 'No Verificable';
+                text.textContent = 'El cerebro no pudo verificar esta respuesta (fuera de cobertura).';
+            }
+            details.textContent = JSON.stringify(data, null, 2);
+            details.classList.remove('hidden');
+            retryBtn.style.display = 'none';
+            completeFailed = false;
+        }
+
+        // 3. CERRAR SESIÓN
+        async function completePractice() {
+            setLoading('btn-retry-complete', true);
+            completeFailed = false;
+            try {
+                const res = await fetch(`/api/v1/paes/practice/complete?session_id=${sessionId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error al cerrar sesión');
+                const data = await res.json();
+                showCompleteResult(data);
+            } catch (e) {
+                completeFailed = true;
+                showError('Error al cerrar: ' + e.message + '. Puedes reintentar.');
+                document.getElementById('retryNotice').classList.remove('hidden');
+                document.getElementById('btn-retry-complete').style.display = 'inline-flex';
+            } finally {
+                setLoading('btn-retry-complete', false);
+            }
+        }
+
+        function showCompleteResult(data) {
+            const card = document.getElementById('resultCard');
+            const retryBtn = document.getElementById('btn-retry-complete');
+            const retryNotice = document.getElementById('retryNotice');
+
+            if (completeFailed) {
+                retryNotice.classList.add('hidden');
+                retryBtn.style.display = 'none';
+            }
+
+            const saved = document.createElement('div');
+            saved.style.cssText = 'margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #4ade80; border-radius: 8px; color: #166534;';
+            saved.innerHTML = `✅ Sesión guardada correctamente. <br>Eval ID: ${data.eval_id} | Correctas: ${data.correct}`;
+            const existing = document.querySelector('.result-card + div');
+            if (existing) existing.remove();
+            document.getElementById('resultCard').after(saved);
+        }
+
+        async function retryComplete() {
+            await completePractice();
+        }
+
+        function newPractice() {
+            sessionId = null;
+            exerciseId = null;
+            selectedOption = null;
+            completeFailed = false;
+            document.getElementById('retryNotice').classList.add('hidden');
+            document.getElementById('btn-retry-complete').style.display = 'none';
+            showSection('start');
+        }
+
+        // REGRESIÓN: Caso k (fuera de cobertura)
+        async function startKPractice() {
+            setLoading('btn-start', true);
+            try {
+                const res = await fetch('/api/v1/paes/practice/start?skill=ecuaciones_cuadraticas&difficulty=parameter_k&objective=practice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error al iniciar práctica k');
+                const data = await res.json();
+                kSessionId = data.session_id;
+                kExerciseId = data.exercise.exercise_id;
+                showKExercise(data.exercise);
+                showSection('k');
+            } catch (e) {
+                showError('Error al iniciar práctica k: ' + e.message);
+            } finally {
+                setLoading('btn-start', false);
+            }
+        }
+
+        function showKExercise(exercise) {
+            sessionInfo.style.display = 'flex';
+            sessionInfo.innerHTML = `
+                <span>Sesión k: ${kSessionId.slice(0,12)}...</span>
+                <span>Ejercicio: ${exercise.exercise_id}</span>
+            `;
+            kContent.textContent = exercise.content;
+            kOptions.innerHTML = '';
+            kSelectedOption = null;
+            document.getElementById('btn-k-submit').disabled = true;
+            exercise.options.forEach((opt, i) => {
+                const letter = String.fromCharCode(65 + i);
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.onclick = () => selectKOption(letter, div);
+                div.innerHTML = `
+                    <span class="option-letter default" data-letter="${letter}">${letter}</span>
+                    <span class="option-text">${opt}</span>
+                `;
+                kOptions.appendChild(div);
+            });
+        }
+
+        function selectKOption(letter, element) {
+            document.querySelectorAll('#kOptions .option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('.option-letter').classList.remove('selected');
+                opt.querySelector('.option-letter').classList.add('default');
+            });
+            element.classList.add('selected');
+            element.querySelector('.option-letter').classList.remove('default');
+            element.querySelector('.option-letter').classList.add('selected');
+            kSelectedOption = letter;
+            document.getElementById('btn-k-submit').disabled = false;
+        }
+
+        async function submitKAnswer() {
+            if (!kSelectedOption) return;
+            setLoading('btn-k-submit', true);
+            try {
+                const res = await fetch(`/api/v1/paes/practice/answer?session_id=${kSessionId}&question_id=${kExerciseId}&answer=${kSelectedOption}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Error al enviar respuesta k');
+                const data = await res.json();
+                showKResult(data);
+                showSection('k-result');
+                document.getElementById('btn-k-complete').style.display = 'inline-flex';
+            } catch (e) {
+                showError('Error al responder k: ' + e.message);
+            } finally {
+                setLoading('btn-k-submit', false);
+            }
+        }
+
+        function showKResult(data) {
+            const card = document.getElementById('kResultCard');
+            const title = document.getElementById('kResultTitle');
+            const text = document.getElementById('kResultText');
+            const details = document.getElementById('kResultDetails');
+
+            if (data.correct === null) {
+                card.className = 'result-card unverifiable';
+                title.textContent = 'Fuera de Cobertura';
+                text.textContent = 'El cerebro no puede resolver ecuaciones con parámetros simbólicos (k).';
+            } else if (data.correct === true) {
+                card.className = 'result-card correct';
+                title.textContent = 'Verificado';
+                text.textContent = 'Coincide con la clave del cerebro.';
+            } else {
+                card.className = 'result-card incorrect';
+                title.textContent = 'Incorrecto';
+                text.textContent = `Clave del cerebro: ${data.brain_key}.`;
+            }
+            details.textContent = JSON.stringify(data, null, 2);
+            details.classList.remove('hidden');
+        }
+
+        async function completeK() {
+            try {
+                const res = await fetch(`/api/v1/paes/practice/complete?session_id=${kSessionId}`, { method: 'POST' });
+                if (!res.ok) throw new Error('Error al cerrar sesión k');
+                const data = await res.json();
+                alert('Sesión k cerrada: ' + JSON.stringify(data));
+                newPractice();
+            } catch (e) {
+                showError('Error al cerrar k: ' + e.message);
+            }
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkHealth();
+            // Auto-verificar salud cada 30s
+            setInterval(checkHealth, 30000);
+        });
+    </script>
+</body>
+</html>

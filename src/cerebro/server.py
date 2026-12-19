@@ -17,7 +17,8 @@ from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 # Configurar logging
@@ -80,6 +81,39 @@ class CerebroServer:
         self.question_bank = PAESQuestionBank()
         self.examiner = ExaminadorAgent(self.brain)
         self.diagnostics = DiagnosticsEngine(self.brain, self.question_bank)
+
+        # Configurar proveedor mock con ejercicios deterministas si se usa mock
+        # Solo configurar si no hay un mock provider ya inyectado por tests
+        from src.infrastructure.adapters.external_exercise_provider import (
+            MockExerciseProvider, ExerciseResponse, set_test_mock_provider, get_test_mock_provider
+        )
+        test_mock = get_test_mock_provider()
+        if hasattr(self.brain, 'paes_examinator') and self.brain.paes_examinator.external_provider:
+            if isinstance(self.brain.paes_examinator.external_provider, MockExerciseProvider) and test_mock is None:
+                mock_provider = MockExerciseProvider(exercises={
+                    "ecuaciones_cuadraticas:rational_roots": ExerciseResponse(
+                        exercise_id="rat_001",
+                        content="Resuelve la ecuación cuadrática: $2x^2 - 5x + 2 = 0$.",
+                        options=["A: x=2, x=1", "B: x=1, x=2", "C: x=2, x=1/2", "D: x=-2, x=-1"],
+                        proposed_key="C",
+                        explanation="Discriminante: 25 - 16 = 9. Raíces: (5 ± 3)/4 = 2, 1/2",
+                        metadata={"skill": "ecuaciones_cuadraticas", "difficulty": "medium"},
+                        provider_type="mock",
+                        intervention_class="delegada"
+                    ),
+                    "ecuaciones_cuadraticas:parameter_k": ExerciseResponse(
+                        exercise_id="k_001",
+                        content="Sea la ecuación cuadrática: $2x^2 - 5x + k = 0$. Si sus raíces son reales e iguales, ¿cuál es el valor de $k$?",
+                        options=["A: 25/8", "B: 25/4", "C: 5/2", "D: 5/8"],
+                        proposed_key="A",
+                        explanation="Raíces iguales → Δ = 0 → 25 - 8k = 0 → k = 25/8",
+                        metadata={"skill": "ecuaciones_cuadraticas", "difficulty": "medium"},
+                        provider_type="mock",
+                        intervention_class="delegada"
+                    ),
+                })
+                set_test_mock_provider(mock_provider)
+                self.brain.paes_examinator.external_provider = mock_provider
 
         # Inicializar LLM Manager si habilitado
         if self.config.enable_llm_adapters:
@@ -165,6 +199,7 @@ class LLMResponse(BaseModel):
 
 def create_app() -> FastAPI:
     """Crea la aplicación FastAPI."""
+    import os
 
     # Configuración desde variables de entorno
     brain_id = os.getenv("CEREBRO_BRAIN_ID", "cerebro-prod")
@@ -209,6 +244,20 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Static files para la página de práctica
+    static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
+    if os.path.exists(static_dir):
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+    # Ruta para la página de práctica M1
+    @app.get("/practice")
+    async def practice_page():
+        """Página de práctica M1 local."""
+        static_file = os.path.join(static_dir, "practice.html")
+        if os.path.exists(static_file):
+            return FileResponse(static_file)
+        raise HTTPException(status_code=404, detail="Practice page not found")
 
     # Dependency para obtener el servidor
     def get_server() -> CerebroServer:
