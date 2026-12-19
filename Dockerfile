@@ -41,13 +41,20 @@ COPY pyproject.toml ./
 COPY src/ ./src/
 COPY tests/ ./tests/
 
+# Build args para selección de tests
+ARG TEST_SUITE=full
+
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -e . && \
-    pip install --no-cache-dir pytest pytest-cov
+    pip install --no-cache-dir pytest pytest-cov pytest-asyncio==0.23.3
 
-# Run tests (skip tests that require external services or have pre-existing issues)
-RUN python -m pytest tests/ -v --tb=short -x -k "not test_flush and not test_observability_e2e and not test_runbooks"
+# Run tests (default: full suite; TEST_SUITE=m1 para solo tests M1)
+RUN if [ "$TEST_SUITE" = "m1" ]; then \
+      python -m pytest tests/test_nemotron_provider.py tests/test_external_exercise_flow.py tests/test_external_exercise_flow_http.py tests/test_paes.py tests/test_core.py -v --tb=short; \
+    else \
+      python -m pytest tests/ -v --tb=short -x -k "not test_flush and not test_observability_e2e and not test_runbooks"; \
+    fi
 
 # =========================================================================
 # RUNTIME STAGE - Minimal production image
