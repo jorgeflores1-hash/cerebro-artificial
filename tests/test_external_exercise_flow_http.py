@@ -88,6 +88,29 @@ def mock_provider():
             provider_type="mock",
             intervention_class="delegada"
         ),
+        # REGRESIÓN: Cuadrática con raíces racionales distintas 2x² - 5x + 2 = 0
+        # Raíces: 2, 1/2 → opción C: x=2, x=1/2
+        "ecuaciones_cuadraticas:rational_roots": ExerciseResponse(
+            exercise_id="rat_001",
+            content="Resuelve la ecuación cuadrática: $2x^2 - 5x + 2 = 0$.",
+            options=["A: x=2, x=1", "B: x=1, x=2", "C: x=2, x=1/2", "D: x=-2, x=-1"],
+            proposed_key="C",
+            explanation="Discriminante: 25 - 16 = 9. Raíces: (5 ± 3)/4 = 2, 1/2",
+            metadata={"skill": "ecuaciones_cuadraticas", "difficulty": "medium"},
+            provider_type="mock",
+            intervention_class="delegada"
+        ),
+        # REGRESIÓN: Ecuación con parámetro k fuera de cobertura
+        "ecuaciones_cuadraticas:parameter_k": ExerciseResponse(
+            exercise_id="k_001",
+            content="Sea la ecuación cuadrática: $2x^2 - 5x + k = 0$. Si sus raíces son reales e iguales, ¿cuál es el valor de $k$?",
+            options=["A: 25/8", "B: 25/4", "C: 5/2", "D: 5/8"],
+            proposed_key="A",
+            explanation="Raíces iguales → Δ = 0 → 25 - 8k = 0 → k = 25/8",
+            metadata={"skill": "ecuaciones_cuadraticas", "difficulty": "medium"},
+            provider_type="mock",
+            intervention_class="delegada"
+        ),
     })
 
 
@@ -608,6 +631,92 @@ class TestPracticeM1HTTP:
                     del os.environ[k]
             if os.path.exists(temp_db):
                 os.unlink(temp_db)
+
+
+    def test_quadratic_rational_roots_verified(self, client):
+        """Regresión: cuadrática con raíces racionales distintas y única alternativa correcta.
+        Ejercicio: 2x² - 5x + 2 = 0 → raíces 2, 1/2 (opción C).
+        Verifica que brain_key coincide con external_key y external_key_verified=true.
+        """
+        start_resp = client.post(
+            "/api/v1/paes/practice/start",
+            params={"skill": "ecuaciones_cuadraticas", "difficulty": "rational_roots", "objective": "practice"}
+        )
+        assert start_resp.status_code == 200
+        session_id = start_resp.json()["session_id"]
+        exercise_id = start_resp.json()["exercise"]["exercise_id"]
+        
+        # Verificar que el ejercicio tiene coeficientes numéricos y raíces racionales
+        content = start_resp.json()["exercise"]["content"]
+        assert "x²" in content or "x^2" in content
+        
+        # Responder con la clave correcta (C: x=-1/2, x=2)
+        answer_resp = client.post(
+            "/api/v1/paes/practice/answer",
+            params={"session_id": session_id, "question_id": exercise_id, "answer": "C"}
+        )
+        assert answer_resp.status_code == 200
+        answer_data = answer_resp.json()
+        
+        # Verificar coincidencia brain_key == external_key
+        assert answer_data["correct"] is True
+        assert answer_data["brain_key"] == answer_data["external_key"]
+        assert answer_data["external_key_verified"] is True
+        assert answer_data["discrepancy"] is False
+        
+        # Complete
+        complete_resp = client.post(
+            "/api/v1/paes/practice/complete",
+            params={"session_id": session_id}
+        )
+        assert complete_resp.status_code == 200
+        complete_data = complete_resp.json()
+        assert complete_data["correct"] == 1
+        assert complete_data["metadata"]["brain_key"] == "C"
+        assert complete_data["metadata"]["external_key_verified"] is True
+        assert complete_data["metadata"]["discrepancy"] is False
+
+    def test_out_of_coverage_parameter_k(self, client):
+        """Regresión: ecuación con parámetro k fuera de cobertura.
+        Ejercicio: 2x² - 5x + k = 0 (raíces iguales).
+        Verifica: brain_key=null, external_key_verified=false, discrepancy=false.
+        """
+        start_resp = client.post(
+            "/api/v1/paes/practice/start",
+            params={"skill": "ecuaciones_cuadraticas", "difficulty": "parameter_k", "objective": "practice"}
+        )
+        assert start_resp.status_code == 200
+        session_id = start_resp.json()["session_id"]
+        exercise_id = start_resp.json()["exercise"]["exercise_id"]
+        
+        # El ejercicio tiene k como parámetro
+        content = start_resp.json()["exercise"]["content"]
+        # Responder cualquier opción
+        answer_resp = client.post(
+            "/api/v1/paes/practice/answer",
+            params={"session_id": session_id, "question_id": exercise_id, "answer": "A"}
+        )
+        assert answer_resp.status_code == 200
+        answer_data = answer_resp.json()
+        
+        # Fuera de cobertura: brain_key=null, external_key_verified=false, NO discrepancy
+        assert answer_data["correct"] is None
+        assert answer_data["brain_key"] is None
+        assert answer_data["external_key_verified"] is False
+        assert answer_data["discrepancy"] is False
+        assert answer_data["intervention_class"] == "delegada"
+        
+        # Complete
+        complete_resp = client.post(
+            "/api/v1/paes/practice/complete",
+            params={"session_id": session_id}
+        )
+        assert complete_resp.status_code == 200
+        complete_data = complete_resp.json()
+        assert complete_data["correct"] is None
+        assert complete_data["metadata"]["brain_key"] is None
+        assert complete_data["metadata"]["external_key_verified"] is False
+        assert complete_data["metadata"]["discrepancy"] is False
 
 
 if __name__ == "__main__":
