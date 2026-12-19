@@ -194,6 +194,14 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .hidden { display: none !important; }
+        .saved-notice {
+            background: #f0fdf4;
+            border: 1px solid #4ade80;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 16px;
+            color: #166534;
+        }
     </style>
 </head>
 <body>
@@ -225,6 +233,10 @@
                     <span class="spinner hidden" id="spinner-start"></span>
                     <span>Iniciar Práctica</span>
                 </button>
+                <button id="btn-start-k" class="btn btn-secondary" onclick="startKPractice()" style="margin-top: 12px;">
+                    <span class="spinner hidden" id="spinner-start-k"></span>
+                    <span>Iniciar Práctica (k - fuera de cobertura)</span>
+                </button>
             </section>
 
             <!-- Pantalla 2: Ejercicio -->
@@ -236,19 +248,22 @@
                     <h3 style="margin: 20px 0 12px; color: #1f2937;">Alternativas</h3>
                     <div id="optionsList" class="options-list"></div>
                 </div>
-                <button id="btn-submit" class="btn btn-primary" onclick="submitAnswer()" disabled>
+                <button id="btn-submit" class="btn btn-primary" onclick="submitAndComplete()" disabled>
                     <span class="spinner hidden" id="spinner-submit"></span>
                     <span>Confirmar Respuesta</span>
                 </button>
             </section>
 
-            <!-- Pantalla 3: Resultado -->
+            <!-- Pantalla 3: Resultado + Auto-complete -->
             <section id="section-result" class="section">
                 <div id="resultCard" class="result-card">
                     <div id="resultIcon" class="result-icon"></div>
                     <h3 id="resultTitle" class="result-title"></h3>
-                    <p id="resultText" class="result-text"></div>
+                    <p id="resultText" class="result-text"></p>
                     <div id="resultDetails" class="result-details hidden"></div>
+                </div>
+                <div id="savedNotice" class="saved-notice hidden">
+                    ✅ Sesión guardada correctamente.
                 </div>
                 <div id="retryNotice" class="retry-notice hidden">
                     <strong>⚠️ El cierre falló.</strong> Puedes reintentar el cierre sin generar un nuevo ejercicio.
@@ -258,7 +273,7 @@
                         <span class="spinner hidden" id="spinner-retry"></span>
                         <span>Reintentar Cierre</span>
                     </button>
-                    <button id="btn-new-practice" class="btn btn-primary" onclick="newPractice()" style="flex: 1;">
+                    <button id="btn-new-practice" class="btn btn-primary" onclick="newPractice()" style="flex: 1;" disabled>
                         Nueva Práctica
                     </button>
                 </div>
@@ -307,6 +322,7 @@
         let kExerciseId = null;
         let kSelectedOption = null;
         let completeFailed = false;
+        let answerData = null; // Guardar datos de answer para reintentar complete
 
         // Elementos DOM
         const sections = {
@@ -352,6 +368,54 @@
             setTimeout(() => div.remove(), 5000);
         }
 
+        // Renderizado seguro con textContent y DOM nodes
+        function createOptionElement(letter, text, onClick) {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.onclick = () => onClick(letter, div);
+
+            const letterSpan = document.createElement('span');
+            letterSpan.className = 'option-letter default';
+            letterSpan.setAttribute('data-letter', letter);
+            letterSpan.textContent = letter;
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'option-text';
+            textSpan.textContent = text;
+
+            div.appendChild(letterSpan);
+            div.appendChild(textSpan);
+            return div;
+        }
+
+        function showSection(name) {
+            Object.values(sections).forEach(s => s.classList.remove('active'));
+            sections[name].classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            const spinner = document.getElementById('spinner-' + btnId.replace('btn-', ''));
+            if (loading) {
+                btn.disabled = true;
+                if (spinner) spinner.classList.remove('hidden');
+            } else {
+                btn.disabled = false;
+                if (spinner) spinner.classList.add('hidden');
+            }
+        }
+
+        function showError(message) {
+            const existing = document.querySelector('.error-box');
+            if (existing) existing.remove();
+            const div = document.createElement('div');
+            div.className = 'error-box';
+            div.textContent = message;
+            document.querySelector('main').prepend(div);
+            setTimeout(() => div.remove(), 5000);
+        }
+
         // Health check
         async function checkHealth() {
             try {
@@ -364,6 +428,31 @@
                 healthStatus.className = 'status-badge status-error';
             }
         }
+
+        // Estado global
+        let sessionId = null;
+        let exerciseId = null;
+        let selectedOption = null;
+        let kSessionId = null;
+        let kExerciseId = null;
+        let kSelectedOption = null;
+        let completeFailed = false;
+        let answerData = null; // Guardar datos de answer para reintentar complete
+
+        // Elementos DOM
+        const sections = {
+            start: document.getElementById('section-start'),
+            exercise: document.getElementById('section-exercise'),
+            result: document.getElementById('section-result'),
+            k: document.getElementById('section-k'),
+            kResult: document.getElementById('section-k-result')
+        };
+        const healthStatus = document.getElementById('healthStatus');
+        const sessionInfo = document.getElementById('sessionInfo');
+        const exerciseContent = document.getElementById('exerciseContent');
+        const optionsList = document.getElementById('optionsList');
+        const kContent = document.getElementById('kContent');
+        const kOptions = document.getElementById('kOptions');
 
         // 1. INICIAR PRÁCTICA (cuadráticas verificables)
         async function startPractice() {
@@ -388,23 +477,21 @@
 
         function showExercise(exercise) {
             sessionInfo.style.display = 'flex';
-            sessionInfo.innerHTML = `
-                <span>Sesión: ${sessionId.slice(0,12)}...</span>
-                <span>Ejercicio: ${exercise.exercise_id}</span>
-            `;
+            sessionInfo.innerHTML = ''; // Limpiar con DOM
+            const span1 = document.createElement('span');
+            span1.textContent = `Sesión: ${sessionId.slice(0,12)}...`;
+            const span2 = document.createElement('span');
+            span2.textContent = `Ejercicio: ${exercise.exercise_id}`;
+            sessionInfo.appendChild(span1);
+            sessionInfo.appendChild(span2);
+
             exerciseContent.textContent = exercise.content;
             optionsList.innerHTML = '';
             selectedOption = null;
             document.getElementById('btn-submit').disabled = true;
             exercise.options.forEach((opt, i) => {
                 const letter = String.fromCharCode(65 + i);
-                const div = document.createElement('div');
-                div.className = 'option';
-                div.onclick = () => selectOption(letter, div);
-                div.innerHTML = `
-                    <span class="option-letter default" data-letter="${letter}">${letter}</span>
-                    <span class="option-text">${opt}</span>
-                `;
+                const div = createOptionElement(letter, opt, selectOption);
                 optionsList.appendChild(div);
             });
         }
@@ -412,29 +499,34 @@
         function selectOption(letter, element) {
             document.querySelectorAll('.option').forEach(opt => {
                 opt.classList.remove('selected');
-                opt.querySelector('.option-letter').classList.remove('selected');
-                opt.querySelector('.option-letter').classList.add('default');
+                const letterEl = opt.querySelector('.option-letter');
+                letterEl.classList.remove('selected');
+                letterEl.classList.add('default');
             });
             element.classList.add('selected');
-            element.querySelector('.option-letter').classList.remove('default');
-            element.querySelector('.option-letter').classList.add('selected');
+            const letterEl = element.querySelector('.option-letter');
+            letterEl.classList.remove('default');
+            letterEl.classList.add('selected');
             selectedOption = letter;
             document.getElementById('btn-submit').disabled = false;
         }
 
-        // 2. ENVIAR RESPUESTA
-        async function submitAnswer() {
+        // 2. ENVIAR RESPUESTA Y AUTO-COMPLETAR
+        async function submitAndComplete() {
             if (!selectedOption) return;
             setLoading('btn-submit', true);
             try {
-                const res = await fetch(`/api/v1/paes/practice/answer?session_id=${sessionId}&question_id=${exerciseId}&answer=${selectedOption}`, {
+                // 1. Enviar respuesta
+                const answerRes = await fetch(`/api/v1/paes/practice/answer?session_id=${sessionId}&question_id=${exerciseId}&answer=${selectedOption}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' }
                 });
-                if (!res.ok) throw new Error('Error al enviar respuesta');
-                const data = await res.json();
-                showResult(data);
-                showSection('result');
+                if (!answerRes.ok) throw new Error('Error al enviar respuesta');
+                answerData = await answerRes.json();
+                showResult(answerData);
+
+                // 2. Auto-completar sesión
+                await completePractice();
             } catch (e) {
                 showError('Error al responder: ' + e.message);
             } finally {
@@ -449,18 +541,19 @@
             const text = document.getElementById('resultText');
             const details = document.getElementById('resultDetails');
             const retryBtn = document.getElementById('btn-retry-complete');
+            const newPracticeBtn = document.getElementById('btn-new-practice');
 
             card.className = 'result-card';
             if (data.correct === true) {
                 card.classList.add('correct');
                 icon.textContent = '✅';
                 title.textContent = '¡Correcto!';
-                text.textContent = `Tu respuesta coincide con la clave del cerebro.`;
+                text.textContent = 'Tu respuesta coincide con la clave del cerebro.';
             } else if (data.correct === false) {
                 card.classList.add('incorrect');
                 icon.textContent = '❌';
                 title.textContent = 'Incorrecto';
-                text.textContent = `La clave del cerebro era: ${data.brain_key}.`;
+                text.textContent = 'La clave del cerebro era: ' + (data.brain_key || 'N/A') + '.';
             } else {
                 card.classList.add('unverifiable');
                 icon.textContent = '⚠️';
@@ -470,11 +563,17 @@
             details.textContent = JSON.stringify(data, null, 2);
             details.classList.remove('hidden');
             retryBtn.style.display = 'none';
+            newPracticeBtn.disabled = false; // Habilitar después de answer
             completeFailed = false;
         }
 
-        // 3. CERRAR SESIÓN
+        // 3. CERRAR SESIÓN (auto o reintento)
         async function completePractice() {
+            const retryBtn = document.getElementById('btn-retry-complete');
+            const retryNotice = document.getElementById('retryNotice');
+            const newPracticeBtn = document.getElementById('btn-new-practice');
+            const savedNotice = document.getElementById('savedNotice');
+
             setLoading('btn-retry-complete', true);
             completeFailed = false;
             try {
@@ -499,21 +598,21 @@
             const card = document.getElementById('resultCard');
             const retryBtn = document.getElementById('btn-retry-complete');
             const retryNotice = document.getElementById('retryNotice');
+            const newPracticeBtn = document.getElementById('btn-new-practice');
+            const savedNotice = document.getElementById('savedNotice');
 
             if (completeFailed) {
                 retryNotice.classList.add('hidden');
                 retryBtn.style.display = 'none';
             }
 
-            const saved = document.createElement('div');
-            saved.style.cssText = 'margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #4ade80; border-radius: 8px; color: #166534;';
-            saved.innerHTML = `✅ Sesión guardada correctamente. <br>Eval ID: ${data.eval_id} | Correctas: ${data.correct}`;
-            const existing = document.querySelector('.result-card + div');
-            if (existing) existing.remove();
-            document.getElementById('resultCard').after(saved);
+            // Mostrar "Sesión guardada"
+            savedNotice.classList.remove('hidden');
+            newPracticeBtn.disabled = false; // Habilitar después de guardar
         }
 
         async function retryComplete() {
+            // Solo reintenta /complete, no /answer
             await completePractice();
         }
 
@@ -522,14 +621,18 @@
             exerciseId = null;
             selectedOption = null;
             completeFailed = false;
+            answerData = null;
             document.getElementById('retryNotice').classList.add('hidden');
+            document.getElementById('btn-retry-complete').style.display = 'none';
+            document.getElementById('savedNotice').classList.add('hidden');
+            document.getElementById('btn-new-practice').disabled = true;
             document.getElementById('btn-retry-complete').style.display = 'none';
             showSection('start');
         }
 
         // REGRESIÓN: Caso k (fuera de cobertura)
         async function startKPractice() {
-            setLoading('btn-start', true);
+            setLoading('btn-start-k', true);
             try {
                 const res = await fetch('/api/v1/paes/practice/start?skill=ecuaciones_cuadraticas&difficulty=parameter_k&objective=practice', {
                     method: 'POST',
@@ -544,29 +647,27 @@
             } catch (e) {
                 showError('Error al iniciar práctica k: ' + e.message);
             } finally {
-                setLoading('btn-start', false);
+                setLoading('btn-start-k', false);
             }
         }
 
         function showKExercise(exercise) {
             sessionInfo.style.display = 'flex';
-            sessionInfo.innerHTML = `
-                <span>Sesión k: ${kSessionId.slice(0,12)}...</span>
-                <span>Ejercicio: ${exercise.exercise_id}</span>
-            `;
+            sessionInfo.innerHTML = '';
+            const span1 = document.createElement('span');
+            span1.textContent = 'Sesión k: ' + kSessionId.slice(0,12) + '...';
+            const span2 = document.createElement('span');
+            span2.textContent = 'Ejercicio: ' + exercise.exercise_id;
+            sessionInfo.appendChild(span1);
+            sessionInfo.appendChild(span2);
+
             kContent.textContent = exercise.content;
             kOptions.innerHTML = '';
             kSelectedOption = null;
             document.getElementById('btn-k-submit').disabled = true;
             exercise.options.forEach((opt, i) => {
                 const letter = String.fromCharCode(65 + i);
-                const div = document.createElement('div');
-                div.className = 'option';
-                div.onclick = () => selectKOption(letter, div);
-                div.innerHTML = `
-                    <span class="option-letter default" data-letter="${letter}">${letter}</span>
-                    <span class="option-text">${opt}</span>
-                `;
+                const div = createOptionElement(letter, opt, selectKOption);
                 kOptions.appendChild(div);
             });
         }
@@ -574,12 +675,14 @@
         function selectKOption(letter, element) {
             document.querySelectorAll('#kOptions .option').forEach(opt => {
                 opt.classList.remove('selected');
-                opt.querySelector('.option-letter').classList.remove('selected');
-                opt.querySelector('.option-letter').classList.add('default');
+                const letterEl = opt.querySelector('.option-letter');
+                letterEl.classList.remove('selected');
+                letterEl.classList.add('default');
             });
             element.classList.add('selected');
-            element.querySelector('.option-letter').classList.remove('default');
-            element.querySelector('.option-letter').classList.add('selected');
+            const letterEl = element.querySelector('.option-letter');
+            letterEl.classList.remove('default');
+            letterEl.classList.add('selected');
             kSelectedOption = letter;
             document.getElementById('btn-k-submit').disabled = false;
         }
@@ -621,7 +724,7 @@
             } else {
                 card.className = 'result-card incorrect';
                 title.textContent = 'Incorrecto';
-                text.textContent = `Clave del cerebro: ${data.brain_key}.`;
+                text.textContent = 'Clave del cerebro: ' + (data.brain_key || 'N/A') + '.';
             }
             details.textContent = JSON.stringify(data, null, 2);
             details.classList.remove('hidden');
@@ -629,7 +732,7 @@
 
         async function completeK() {
             try {
-                const res = await fetch(`/api/v1/paes/practice/complete?session_id=${kSessionId}`, { method: 'POST' });
+                const res = await fetch('/api/v1/paes/practice/complete?session_id=' + kSessionId, { method: 'POST' });
                 if (!res.ok) throw new Error('Error al cerrar sesión k');
                 const data = await res.json();
                 alert('Sesión k cerrada: ' + JSON.stringify(data));
@@ -639,10 +742,39 @@
             }
         }
 
+        function newPractice() {
+            sessionId = null;
+            exerciseId = null;
+            selectedOption = null;
+            kSessionId = null;
+            kExerciseId = null;
+            kSelectedOption = null;
+            completeFailed = false;
+            answerData = null;
+            document.getElementById('retryNotice').classList.add('hidden');
+            document.getElementById('btn-retry-complete').style.display = 'none';
+            document.getElementById('savedNotice').classList.add('hidden');
+            document.getElementById('btn-new-practice').disabled = true;
+            document.getElementById('btn-retry-complete').style.display = 'none';
+            showSection('start');
+        }
+
+        // Health check
+        async function checkHealth() {
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                healthStatus.textContent = data.status === 'healthy' ? 'Saludable ✓' : 'Degradado';
+                healthStatus.className = 'status-badge ' + (data.status === 'healthy' ? 'status-healthy' : 'status-error');
+            } catch (e) {
+                healthStatus.textContent = 'Error de conexión';
+                healthStatus.className = 'status-badge status-error';
+            }
+        }
+
         // Inicialización
         document.addEventListener('DOMContentLoaded', async () => {
             await checkHealth();
-            // Auto-verificar salud cada 30s
             setInterval(checkHealth, 30000);
         });
     </script>
