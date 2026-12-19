@@ -186,15 +186,31 @@ class NemotronProvider:
         difficulty_map = {"easy": "básica", "medium": "intermedia", "hard": "avanzada"}
         diff_text = difficulty_map.get(request.difficulty, request.difficulty)
 
+        # Constraints for verifiable quadratic equations
+        if request.skill == "ecuaciones_cuadraticas":
+            skill_constraints = """
+RESTRICCIONES PARA ECUACIONES CUADRÁTICAS (OBLIGATORIAS):
+- La ecuación debe ser de la forma: a·x² + b·x + c = 0
+- a, b, c deben ser ENTEROS EXPLÍCITOS (a > 0)
+- El discriminante Δ = b² - 4ac debe ser un CUADRADO PERFECTO > 0
+- Esto garantiza DOS RAÍCES RACIONALES DISTINTAS
+- Las opciones deben ser EXACTAMENTE 4 con formato: "A: x=r1, x=r2" (r1, r2 como fracciones o enteros)
+- Solo UNA alternativa correcta
+- NO usar parámetros simbólicos (como k) - todos los coeficientes NUMÉRICOS
+"""
+        else:
+            skill_constraints = ""
+
         return f"""Genera UN ejercicio PAES de {request.skill} con dificultad {diff_text}.
 
 OBJETIVO: {request.objective}
 FORMATO: {request.format}
+{skill_constraints}
 
 Responde SOLO con JSON válido con esta estructura exacta:
 {{
   "content": "Enunciado del ejercicio (LaTeX/Markdown)",
-  "options": ["A: ...", "B: ...", "C: ...", "D: ..."],
+  "options": ["A: x=r1, x=r2", "B: x=r1, x=r2", "C: x=r1, x=r2", "D: x=r1, x=r2"],
   "correct_answer": "A",
   "explanation": "Explicación paso a paso de la solución"
 }}
