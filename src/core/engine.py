@@ -607,6 +607,12 @@ class CerebroArtificial:
 
             # 9. Exámenes PAES
             for session in self.paes_examinator.sessions.values():
+                # Para sesiones completadas, preservar evidence y result ya guardados
+                # complete_exam_external ya los guardó con evidencia completa
+                existing = self.sqlite.get_exam(session.session_id)
+                if existing and existing.get("evidence") and existing.get("result"):
+                    # Sesión ya completada con evidencia - no sobrescribir
+                    continue
                 self.sqlite.add_exam({
                     "session_id": session.session_id,
                     "test_type": session.test_type,
@@ -1197,9 +1203,9 @@ class CerebroArtificial:
                 "duration_planned": session.time_limit_seconds,
                 "duration_effective": int(session.ended_at - session.started_at) if session.ended_at else 0,
                 "genotype": session.external_metadata.get("genotype", ""),
-                "activities": json.dumps(session.external_metadata),
-                "evidence": evidence_data,  # Dict, no JSON string - add_exam hará json.dumps
-                "result": json.dumps({
+                "activities": session.external_metadata,  # Dict, add_exam hará json.dumps
+                "evidence": evidence_data,  # Dict, add_exam hará json.dumps
+                "result": {  # Dict, add_exam hará json.dumps
                     "eval_id": result.eval_id,
                     "correct": result.correct,
                     "incorrect": result.incorrect,
@@ -1208,9 +1214,9 @@ class CerebroArtificial:
                     "estimated_score": result.estimated_score,
                     "uncertainty": result.score_uncertainty,
                     "metadata": result.metadata
-                }),
+                },
                 "closure_criterion": "completed",
-                "metadata": json.dumps(result.metadata)
+                "metadata": result.metadata  # Dict, add_exam hará json.dumps
             })
 
         # Para fuera de cobertura, correct debe ser null

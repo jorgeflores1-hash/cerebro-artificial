@@ -199,6 +199,7 @@ def create_app() -> FastAPI:
     # Store config in app state for tests
     app.state.db_path = db_path
     app.state.brain_id = brain_id
+    app.state.server = server  # For test access to brain/examiner
 
     # CORS
     app.add_middleware(

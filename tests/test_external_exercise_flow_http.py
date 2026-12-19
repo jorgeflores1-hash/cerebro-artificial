@@ -412,8 +412,28 @@ class TestPracticeM1HTTP:
         assert "external_key" not in result["metadata"]
         assert result["correct"] is None, "correct debe ser null fuera de cobertura"
 
+    def test_exercise_not_in_memory_bank(self, client):
+        """Ejercicio externo NO está en question_bank en memoria tras start."""
+        start_resp = client.post(
+            "/api/v1/paes/practice/start",
+            params={"skill": "ecuaciones_cuadraticas", "difficulty": "medium", "objective": "practice"}
+        )
+        session_id = start_resp.json()["session_id"]
+        exercise_id = start_resp.json()["exercise"]["exercise_id"]
+
+        # Verificar en question_bank en memoria via server en app.state
+        server = client.app.state.server
+        examiner = server.brain.paes_examinator
+        q = examiner.question_bank.get_question(exercise_id)
+        assert q is None, f"Ejercicio {exercise_id} no debe estar en question_bank en memoria"
+        
+        # Verificar que SÍ está en _external_exercises
+        ex_data = examiner._external_exercises.get(exercise_id)
+        assert ex_data is not None, f"Ejercicio {exercise_id} debe estar en _external_exercises"
+        assert ex_data.get("origin", {}).get("brain_key") is not None
+
     def test_exercise_not_in_any_paes_bank(self, client):
-        """Ejercicios externos NO aparecen en PAESQuestionBank (ningún banco)."""
+        """Ejercicios externos NO aparecen en PAESQuestionBank (ningún banco) en SQLite."""
         start_resp = client.post(
             "/api/v1/paes/practice/start",
             params={"skill": "ecuaciones_cuadraticas", "difficulty": "medium", "objective": "practice"}
@@ -470,6 +490,124 @@ class TestPracticeM1HTTP:
         assert evidence["intervention_class"] == "delegada"
         assert evidence["brain_key"] == "A"
         assert evidence["external_key"] == "A"
+
+    def test_evidence_persists_after_shutdown_restart(self):
+        """Evidencia y resultado persisten tras apagar y reabrir (simula shutdown/restart)."""
+        import tempfile
+        import os
+        import json
+        import sqlite3
+        from src.cerebro.server import create_app
+        from fastapi.testclient import TestClient
+        from src.infrastructure.adapters.external_exercise_provider import (
+            MockExerciseProvider, ExerciseResponse, set_test_mock_provider
+        )
+        
+        # Crear mock provider local para aislamiento total
+        mock_provider = MockExerciseProvider(exercises={
+            "ecuaciones_cuadraticas:medium": ExerciseResponse(
+                exercise_id="eq_001",
+                content="Resuelve: x² - 5x + 6 = 0",
+                options=["A: x=2, x=3", "B: x=-2, x=-3", "C: x=1, x=6", "D: x=-1, x=-6"],
+                proposed_key="A",
+                explanation="Factorización: (x-2)(x-3)=0 → x=2, x=3",
+                metadata={"skill": "ecuaciones_cuadraticas", "difficulty": "medium"},
+                provider_type="mock",
+                intervention_class="delegada"
+            ),
+        })
+        
+        # Usar base de datos única para este test
+        with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
+            temp_db = f.name
+        
+        try:
+            # 1. Primera app - crear sesión y completarla
+            os.environ["CEREBRO_DB_PATH"] = temp_db
+            os.environ["EXERCISE_PROVIDER_TYPE"] = "mock"
+            set_test_mock_provider(mock_provider)
+            
+            app1 = create_app()
+            with TestClient(app1) as client1:
+                start_resp = client1.post(
+                    "/api/v1/paes/practice/start",
+                    params={"skill": "ecuaciones_cuadraticas", "difficulty": "medium", "objective": "practice"}
+                )
+                session_id = start_resp.json()["session_id"]
+                exercise_id = start_resp.json()["exercise"]["exercise_id"]
+                
+                client1.post(
+                    "/api/v1/paes/practice/answer",
+                    params={"session_id": session_id, "question_id": exercise_id, "answer": "A"}
+                )
+                complete_resp = client1.post(
+                    "/api/v1/paes/practice/complete",
+                    params={"session_id": session_id}
+                )
+                
+                # Verificar evidencia original
+                conn = sqlite3.connect(temp_db)
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                cursor = conn.cursor()
+                cursor.execute("SELECT evidence, result FROM paes_sessions WHERE session_id = ?", (session_id,))
+                row = cursor.fetchone()
+                conn.close()
+                
+                original_evidence = json.loads(row[0])
+                # Handle potential double-encoding of result
+                result_raw = row[1]
+                original_result = json.loads(result_raw)
+                if isinstance(original_result, str):
+                    # Double-encoded - decode again
+                    original_result = json.loads(original_result)
+                
+                assert original_evidence["external_key_verified"] == True
+                assert original_evidence["brain_key"] == "A"
+                assert original_result["correct"] == 1
+                
+                # Simular shutdown: save_state
+                brain = client1.app.state.server.brain
+                brain.save_state()
+            
+            # 2. Segunda app con misma BD (simula restart)
+            os.environ["CEREBRO_DB_PATH"] = temp_db
+            os.environ["CEREBRO_BRAIN_ID"] = "cerebro-test-restart"
+            os.environ["EXERCISE_PROVIDER_TYPE"] = "mock"
+            set_test_mock_provider(mock_provider)
+            
+            app2 = create_app()
+            with TestClient(app2) as client2:
+                # Verificar que la evidencia sigue intacta
+                conn = sqlite3.connect(temp_db)
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                cursor = conn.cursor()
+                cursor.execute("SELECT evidence, result FROM paes_sessions WHERE session_id = ?", (session_id,))
+                row = cursor.fetchone()
+                conn.close()
+                
+                assert row is not None, "Sesión debe seguir existiendo tras restart"
+                evidence = json.loads(row[0])
+                result_raw = row[1]
+                result = json.loads(result_raw)
+                if isinstance(result, str):
+                    # Double-encoded - decode again
+                    result = json.loads(result)
+                
+                # La evidencia debe ser IDÉNTICA al objeto original
+                assert evidence == original_evidence, f"Evidencia cambió: {evidence} vs {original_evidence}"
+                assert result == original_result, f"Resultado cambió: {result} vs {original_result}"
+                assert evidence["external_key_verified"] == True
+                assert evidence["brain_key"] == "A"
+                assert evidence["discrepancy"] == False
+                assert result["correct"] == 1
+        
+        finally:
+            set_test_mock_provider(None)
+            for k in ["CEREBRO_DB_PATH", "CEREBRO_BRAIN_ID", "EXERCISE_PROVIDER_TYPE"]:
+                if k in os.environ:
+                    del os.environ[k]
+            if os.path.exists(temp_db):
+                os.unlink(temp_db)
 
 
 if __name__ == "__main__":

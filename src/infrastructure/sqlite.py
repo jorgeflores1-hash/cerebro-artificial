@@ -796,6 +796,13 @@ class SQLiteManager:
         """, (limit,)).fetchall()
         return [dict(r) for r in rows]
 
+    def get_exam(self, session_id: str) -> Optional[Dict]:
+        """Obtiene un examen por session_id."""
+        row = self.execute("""
+            SELECT * FROM paes_sessions WHERE session_id = ?
+        """, (session_id,)).fetchone()
+        return dict(row) if row else None
+
     # PAES: diagnósticos
     def add_diagnostic(self, diag: Dict):
         self.execute("""
