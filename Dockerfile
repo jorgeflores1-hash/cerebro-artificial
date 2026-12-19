@@ -47,7 +47,7 @@ ARG TEST_SUITE=full
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -e . && \
-    pip install --no-cache-dir pytest pytest-cov pytest-asyncio==0.21.1
+    pip install --no-cache-dir pytest==8.3.4 pytest-cov pytest-asyncio==0.23.3
 
 # Run tests (default: full suite; TEST_SUITE=m1 para solo tests M1)
 RUN if [ "$TEST_SUITE" = "m1" ]; then \
